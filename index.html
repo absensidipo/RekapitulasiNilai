@@ -6,6 +6,8 @@
   <title>Sistem Rekap Nilai & Kelulusan (SKL & Transkrip)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Library Excel (SheetJS) untuk Download Template & Import .xlsx -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
     body { font-family: 'Inter', sans-serif; }
@@ -65,7 +67,7 @@
         </button>
         <button onclick="switchTab('nilai')" data-tab="nilai" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">
           <i data-lucide="file-spreadsheet" class="w-4 h-4 shrink-0"></i>
-          <span>Input Nilai Sem 1–6</span>
+          <span>Input Nilai & Import</span>
         </button>
         <button onclick="switchTab('cetak')" data-tab="cetak" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">
           <i data-lucide="printer" class="w-4 h-4 shrink-0"></i>
@@ -253,70 +255,62 @@
         </div>
       </section>
 
-      <!-- TAB 3: INPUT & REKAP NILAI SEMESTER 1 - 6 -->
-      <section id="tab-nilai" class="tab-content hidden max-w-6xl mx-auto">
+      <!-- TAB 3: INPUT NILAI TERPISAH PER KOMPONEN + IMPORT EXCEL -->
+      <section id="tab-nilai" class="tab-content hidden max-w-7xl mx-auto space-y-6">
         <div class="bg-white rounded-xl shadow-xs border border-slate-200 p-6">
-          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 pb-4 border-b border-slate-200">
-            <div class="flex-1 max-w-md">
-              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Siswa untuk Input / Edit Nilai:</label>
-              <select id="select-siswa-nilai" onchange="renderTabelInputNilai()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white">
-                <option value="">-- Pilih Nama Siswa --</option>
-              </select>
+          <div class="mb-4">
+            <h2 class="text-lg font-bold text-slate-800">Input & Impor Excel Nilai Per Tahap (Sem 1–6, Ujian & Ujian Praktek)</h2>
+            <p class="text-xs text-slate-500">Pilih tahap nilai di bawah ini. Anda dapat mengisi langsung di tabel atau menggunakan tombol <strong>Template Excel</strong> dan <strong>Import Excel (.xlsx)</strong>.</p>
+          </div>
+
+          <!-- 8 Sub-Menu Pemisah Inputan -->
+          <div class="flex flex-wrap gap-1.5 border-b border-slate-200 pb-4 mb-5">
+            <button onclick="switchKomponenNilai('Sem1')" data-komp="Sem1" class="komp-btn px-3 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white">1. Semester 1 (Kls 7)</button>
+            <button onclick="switchKomponenNilai('Sem2')" data-komp="Sem2" class="komp-btn px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">2. Semester 2 (Kls 7)</button>
+            <button onclick="switchKomponenNilai('Sem3')" data-komp="Sem3" class="komp-btn px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">3. Semester 3 (Kls 8)</button>
+            <button onclick="switchKomponenNilai('Sem4')" data-komp="Sem4" class="komp-btn px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">4. Semester 4 (Kls 8)</button>
+            <button onclick="switchKomponenNilai('Sem5')" data-komp="Sem5" class="komp-btn px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">5. Semester 5 (Kls 9)</button>
+            <button onclick="switchKomponenNilai('Sem6')" data-komp="Sem6" class="komp-btn px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">6. Semester 6 (Kls 9)</button>
+            <button onclick="switchKomponenNilai('Nilai_Ujian')" data-komp="Nilai_Ujian" class="komp-btn px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">7. Ujian Sekolah</button>
+            <button onclick="switchKomponenNilai('Ujian_Praktek')" data-komp="Ujian_Praktek" class="komp-btn px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">8. Ujian Praktek</button>
+          </div>
+
+          <!-- Toolbar Aksi: Download Template, Import Excel, Simpan -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4 bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+            <div>
+              <span class="text-xs text-slate-500">Sedang Mengelola:</span>
+              <h3 id="judul-komponen-aktif" class="text-sm font-bold text-blue-700">Nilai Rapor Semester 1 (Kelas VII)</h3>
             </div>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="simpanNilaiSiswa()" id="btn-simpan-nilai" disabled class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white text-xs font-semibold rounded-lg flex items-center gap-2 transition">
-                <i data-lucide="save" class="w-4 h-4"></i> Simpan Semua Nilai Siswa Ini
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="downloadTemplateExcel()" class="px-3 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition">
+                <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-600"></i> Template Excel
+              </button>
+              
+              <label class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 cursor-pointer transition">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i> Import Excel (.xlsx)
+                <input type="file" id="file-import-excel" accept=".xlsx, .xls, .csv" onchange="importDariExcel(event)" class="hidden" />
+              </label>
+
+              <button type="button" onclick="simpanKomponenNilai()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 shadow-xs transition">
+                <i data-lucide="save" class="w-3.5 h-3.5"></i> Simpan Semua Perubahan
               </button>
             </div>
           </div>
 
-          <div class="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-800 flex flex-wrap gap-x-6 gap-y-1">
-            <span><strong>Sem 1 & 2:</strong> Kelas VII</span>
-            <span><strong>Sem 3 & 4:</strong> Kelas VIII</span>
-            <span><strong>Sem 5 & 6:</strong> Kelas IX</span>
-            <span><strong>Rata 1–5:</strong> Otomatis (untuk Surat Rekap PPDB)</span>
-            <span><strong>Nilai Akhir:</strong> Rata-rata (Rata Sem 1–6 + Nilai Ujian)</span>
+          <!-- Info Rumus -->
+          <div class="mb-4 p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-[11px] text-amber-900">
+            <strong>Rumus Nilai Akhir (SKL & Transkrip):</strong> (60% × Rata-Rata Semester 1–6) + (15% × Nilai Ujian) + (15% × Nilai Ujian Praktek).
           </div>
 
+          <!-- Tabel Matrix Siswa x Mapel untuk Komponen Terpilih -->
           <div class="overflow-x-auto border border-slate-200 rounded-lg">
             <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="bg-slate-800 text-white">
-                  <th rowspan="2" class="p-2.5 border-r border-slate-700 w-10 text-center">No</th>
-                  <th rowspan="2" class="p-2.5 border-r border-slate-700 min-w-[180px]">Mata Pelajaran</th>
-                  <th colspan="2" class="p-1.5 border-r border-slate-700 text-center bg-slate-700">Kelas VII</th>
-                  <th colspan="2" class="p-1.5 border-r border-slate-700 text-center bg-slate-700">Kelas VIII</th>
-                  <th colspan="2" class="p-1.5 border-r border-slate-700 text-center bg-slate-700">Kelas IX</th>
-                  <th rowspan="2" class="p-2 border-r border-slate-700 text-center w-20 bg-amber-900/40">Nilai<br>Ujian</th>
-                  <th rowspan="2" class="p-2 border-r border-slate-700 text-center w-20 bg-emerald-900/40">Rata<br>Sem 1–5</th>
-                  <th rowspan="2" class="p-2 text-center w-20 bg-blue-900/50">Nilai<br>Akhir</th>
-                </tr>
-                <tr class="bg-slate-700 text-slate-200 text-center">
-                  <th class="p-1.5 border-r border-slate-600 w-16">Sem 1</th>
-                  <th class="p-1.5 border-r border-slate-600 w-16">Sem 2</th>
-                  <th class="p-1.5 border-r border-slate-600 w-16">Sem 3</th>
-                  <th class="p-1.5 border-r border-slate-600 w-16">Sem 4</th>
-                  <th class="p-1.5 border-r border-slate-600 w-16">Sem 5</th>
-                  <th class="p-1.5 border-r border-slate-600 w-16">Sem 6</th>
-                </tr>
+              <thead id="thead-matrix-nilai" class="bg-slate-800 text-white">
+                <tr><th class="p-3">Memuat...</th></tr>
               </thead>
-              <tbody id="tbody-input-nilai" class="divide-y divide-slate-200">
-                <tr><td colspan="11" class="p-8 text-center text-slate-400">Silakan pilih siswa terlebih dahulu di atas.</td></tr>
+              <tbody id="tbody-matrix-nilai" class="divide-y divide-slate-200">
+                <tr><td class="p-6 text-center text-slate-400">Memuat data siswa & mata pelajaran...</td></tr>
               </tbody>
-              <tfoot id="tfoot-input-nilai" class="bg-slate-100 font-bold text-slate-800 hidden">
-                <tr>
-                  <td colspan="2" class="p-2.5 text-right border-r border-slate-300">RATA-RATA KESELURUHAN:</td>
-                  <td id="avg-sem1" class="p-2 text-center border-r border-slate-300">-</td>
-                  <td id="avg-sem2" class="p-2 text-center border-r border-slate-300">-</td>
-                  <td id="avg-sem3" class="p-2 text-center border-r border-slate-300">-</td>
-                  <td id="avg-sem4" class="p-2 text-center border-r border-slate-300">-</td>
-                  <td id="avg-sem5" class="p-2 text-center border-r border-slate-300">-</td>
-                  <td id="avg-sem6" class="p-2 text-center border-r border-slate-300">-</td>
-                  <td id="avg-ujian" class="p-2 text-center border-r border-slate-300">-</td>
-                  <td id="avg-1to5" class="p-2 text-center border-r border-slate-300 text-emerald-700">-</td>
-                  <td id="avg-akhir" class="p-2 text-center text-blue-700">-</td>
-                </tr>
-              </tfoot>
             </table>
           </div>
         </div>
@@ -342,7 +336,7 @@
               <label class="block text-xs font-semibold text-slate-700 mb-1.5">2. Pilih Jenis Dokumen:</label>
               <select id="select-jenis-dokumen" onchange="previewDokumen()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white">
                 <option value="skl">Surat Keterangan Lulus (SKL)</option>
-                <option value="transkrip">Transkrip Nilai Akhir (Sem 1–6 + US)</option>
+                <option value="transkrip">Transkrip Nilai Akhir (Sem 1–6 + Ujian + Praktek)</option>
                 <option value="rekap15">Surat Keterangan Rekap Rapor Sem 1–5</option>
               </select>
             </div>
@@ -475,6 +469,18 @@
       nilai: []
     };
 
+    let KOMPONEN_AKTIF = 'Sem1';
+    const LABEL_KOMPONEN = {
+      Sem1: '1. Nilai Rapor Semester 1 (Kelas VII)',
+      Sem2: '2. Nilai Rapor Semester 2 (Kelas VII)',
+      Sem3: '3. Nilai Rapor Semester 3 (Kelas VIII)',
+      Sem4: '4. Nilai Rapor Semester 4 (Kelas VIII)',
+      Sem5: '5. Nilai Rapor Semester 5 (Kelas IX)',
+      Sem6: '6. Nilai Rapor Semester 6 (Kelas IX)',
+      Nilai_Ujian: '7. Nilai Ujian Sekolah',
+      Ujian_Praktek: '8. Nilai Ujian Praktek'
+    };
+
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
       if (GAS_URL && !GAS_URL.includes('PASTE_URL') && !GAS_URL.includes('googleusercontent.com')) {
@@ -497,6 +503,10 @@
           btn.classList.add('text-slate-300', 'hover:bg-slate-800');
         }
       });
+
+      if (tabName === 'nilai') {
+        renderMatrixNilai();
+      }
     }
 
     function setLoading(show, text = 'Memproses data...') {
@@ -524,6 +534,7 @@
           renderPengaturanForm();
           renderSiswaDanMapel();
           renderDropdownSiswa();
+          renderMatrixNilai();
           showToast('Data berhasil disinkronkan!');
         } else {
           showToast('Gagal memuat data: ' + json.message, 'error');
@@ -538,14 +549,13 @@
     async function postToGAS(payload) {
       const res = await fetch(GAS_URL, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'text/plain;charset=utf-8'
-        },
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       });
       return await res.json();
     }
 
+    // --- PENGATURAN ---
     function renderPengaturanForm() {
       const p = APP_DATA.pengaturan || {};
       document.getElementById('set-yayasan').value = p.yayasan || '';
@@ -559,10 +569,7 @@
       document.getElementById('set-nomor-skl').value = p.nomor_skl || '';
       document.getElementById('set-nomor-rekap').value = p.nomor_rekap || '';
 
-      if (p.sekolah) {
-        document.getElementById('sidebar-school-name').textContent = p.sekolah;
-      }
-
+      if (p.sekolah) document.getElementById('sidebar-school-name').textContent = p.sekolah;
       setLogoPreview('logo_yayasan', p.logo_yayasan || '');
       setLogoPreview('logo_sekolah', p.logo_sekolah || '');
     }
@@ -570,34 +577,22 @@
     function handleLogoUpload(event, fieldKey) {
       const file = event.target.files[0];
       if (!file) return;
-
       const reader = new FileReader();
       reader.onload = function(e) {
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement('canvas');
           const MAX_SIZE = 180;
-          let width = img.width;
-          let height = img.height;
-
+          let width = img.width, height = img.height;
           if (width > height) {
-            if (width > MAX_SIZE) {
-              height *= MAX_SIZE / width;
-              width = MAX_SIZE;
-            }
+            if (width > MAX_SIZE) { height *= MAX_SIZE / width; width = MAX_SIZE; }
           } else {
-            if (height > MAX_SIZE) {
-              width *= MAX_SIZE / height;
-              height = MAX_SIZE;
-            }
+            if (height > MAX_SIZE) { width *= MAX_SIZE / height; height = MAX_SIZE; }
           }
           canvas.width = width;
           canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, width, height);
-
-          const dataUrl = canvas.toDataURL('image/png', 0.85);
-          setLogoPreview(fieldKey, dataUrl);
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+          setLogoPreview(fieldKey, canvas.toDataURL('image/png', 0.85));
         };
         img.src = e.target.result;
       };
@@ -609,22 +604,15 @@
       const inputEl = document.getElementById(isYayasan ? 'set-logo-yayasan' : 'set-logo-sekolah');
       const imgEl = document.getElementById(isYayasan ? 'preview-logo-yayasan' : 'preview-logo-sekolah');
       const phEl = document.getElementById(isYayasan ? 'placeholder-logo-yayasan' : 'placeholder-logo-sekolah');
-
       inputEl.value = base64Str;
       if (base64Str) {
-        imgEl.src = base64Str;
-        imgEl.classList.remove('hidden');
-        phEl.classList.add('hidden');
+        imgEl.src = base64Str; imgEl.classList.remove('hidden'); phEl.classList.add('hidden');
       } else {
-        imgEl.src = '';
-        imgEl.classList.add('hidden');
-        phEl.classList.remove('hidden');
+        imgEl.src = ''; imgEl.classList.add('hidden'); phEl.classList.remove('hidden');
       }
     }
 
-    function hapusLogo(fieldKey) {
-      setLogoPreview(fieldKey, '');
-    }
+    function hapusLogo(fieldKey) { setLogoPreview(fieldKey, ''); }
 
     async function simpanPengaturan(e) {
       e.preventDefault();
@@ -642,17 +630,14 @@
         nomor_skl: document.getElementById('set-nomor-skl').value.trim(),
         nomor_rekap: document.getElementById('set-nomor-rekap').value.trim()
       };
-
       setLoading(true, 'Menyimpan pengaturan sekolah...');
       try {
-        const json = await postToGAS({ action: 'savePengaturan', data: data });
+        const json = await postToGAS({ action: 'savePengaturan', data });
         if (json.status === 'success') {
           APP_DATA.pengaturan = data;
           document.getElementById('sidebar-school-name').textContent = data.sekolah;
           showToast(json.message);
-        } else {
-          showToast(json.message, 'error');
-        }
+        } else showToast(json.message, 'error');
       } catch (err) {
         showToast('Gagal menyimpan pengaturan: ' + err.message, 'error');
       } finally {
@@ -660,6 +645,7 @@
       }
     }
 
+    // --- SISWA & MAPEL ---
     function renderSiswaDanMapel() {
       const tbodySiswa = document.getElementById('tbody-siswa');
       if (!APP_DATA.siswa || APP_DATA.siswa.length === 0) {
@@ -703,17 +689,12 @@
           </tr>
         `).join('');
       }
-
       renderDropdownSiswa();
     }
 
     function renderDropdownSiswa() {
       const options = '<option value="">-- Pilih Nama Siswa --</option>' +
         (APP_DATA.siswa || []).map(s => `<option value="${s.NISN}">${s.Nama_Lengkap} (NISN: ${s.NISN})</option>`).join('');
-      
-      const selNilai = document.getElementById('select-siswa-nilai');
-      if (selNilai) selNilai.innerHTML = options;
-
       const selCetak = document.getElementById('select-siswa-cetak');
       if (selCetak) selCetak.innerHTML = options;
     }
@@ -722,24 +703,16 @@
       document.getElementById('modal-siswa-title').textContent = isEdit ? 'Edit Data Siswa' : 'Tambah Data Siswa';
       document.getElementById('inp-nisn').readOnly = isEdit;
       if (!isEdit) {
-        document.getElementById('inp-nisn').value = '';
-        document.getElementById('inp-nis').value = '';
-        document.getElementById('inp-nama').value = '';
-        document.getElementById('inp-tempat').value = '';
-        document.getElementById('inp-tgllahir').value = '';
-        document.getElementById('inp-ortu').value = '';
-        document.getElementById('inp-nopes').value = '';
+        ['inp-nisn','inp-nis','inp-nama','inp-tempat','inp-tgllahir','inp-ortu','inp-nopes'].forEach(id => document.getElementById(id).value = '');
         document.getElementById('inp-status').value = 'LULUS';
       }
       document.getElementById('modal-siswa').classList.remove('hidden');
       document.getElementById('modal-siswa').classList.add('flex');
     }
-
     function closeModalSiswa() {
       document.getElementById('modal-siswa').classList.add('hidden');
       document.getElementById('modal-siswa').classList.remove('flex');
     }
-
     function editSiswa(nisn) {
       const s = APP_DATA.siswa.find(item => String(item.NISN) === String(nisn));
       if (!s) return;
@@ -753,7 +726,6 @@
       document.getElementById('inp-nopes').value = s.No_Peserta_Ujian || '';
       document.getElementById('inp-status').value = s.Status_Lulus || 'LULUS';
     }
-
     async function simpanSiswa(e) {
       e.preventDefault();
       const data = {
@@ -766,40 +738,23 @@
         No_Peserta_Ujian: document.getElementById('inp-nopes').value.trim(),
         Status_Lulus: document.getElementById('inp-status').value
       };
-
       setLoading(true, 'Menyimpan data siswa...');
       try {
         const json = await postToGAS({ action: 'saveSiswa', data });
-        if (json.status === 'success') {
-          closeModalSiswa();
-          await loadAllData();
-          showToast(json.message);
-        } else {
-          showToast(json.message, 'error');
-        }
-      } catch (err) {
-        showToast('Gagal menyimpan siswa: ' + err.message, 'error');
-      } finally {
-        setLoading(false);
-      }
+        if (json.status === 'success') { closeModalSiswa(); await loadAllData(); showToast(json.message); }
+        else showToast(json.message, 'error');
+      } catch (err) { showToast('Gagal menyimpan siswa: ' + err.message, 'error'); }
+      finally { setLoading(false); }
     }
-
     async function hapusSiswa(nisn) {
       if (!confirm('Hapus data siswa dengan NISN ' + nisn + '?')) return;
       setLoading(true, 'Menghapus data siswa...');
       try {
         const json = await postToGAS({ action: 'deleteSiswa', nisn });
-        if (json.status === 'success') {
-          await loadAllData();
-          showToast(json.message);
-        } else {
-          showToast(json.message, 'error');
-        }
-      } catch (err) {
-        showToast('Gagal menghapus siswa: ' + err.message, 'error');
-      } finally {
-        setLoading(false);
-      }
+        if (json.status === 'success') { await loadAllData(); showToast(json.message); }
+        else showToast(json.message, 'error');
+      } catch (err) { showToast('Gagal menghapus siswa: ' + err.message, 'error'); }
+      finally { setLoading(false); }
     }
 
     function openModalMapel(isEdit = false) {
@@ -813,12 +768,10 @@
       document.getElementById('modal-mapel').classList.remove('hidden');
       document.getElementById('modal-mapel').classList.add('flex');
     }
-
     function closeModalMapel() {
       document.getElementById('modal-mapel').classList.add('hidden');
       document.getElementById('modal-mapel').classList.remove('flex');
     }
-
     function editMapel(kode) {
       const m = APP_DATA.mapel.find(item => String(item.Kode_Mapel) === String(kode));
       if (!m) return;
@@ -828,7 +781,6 @@
       document.getElementById('inp-kelompok-mapel').value = m.Kelompok;
       document.getElementById('inp-urutan-mapel').value = m.Urutan;
     }
-
     async function simpanMapel(e) {
       e.preventDefault();
       const data = {
@@ -837,160 +789,194 @@
         Kelompok: document.getElementById('inp-kelompok-mapel').value,
         Urutan: Number(document.getElementById('inp-urutan-mapel').value)
       };
-
       setLoading(true, 'Menyimpan mata pelajaran...');
       try {
         const json = await postToGAS({ action: 'saveMapel', data });
-        if (json.status === 'success') {
-          closeModalMapel();
-          await loadAllData();
-          showToast(json.message);
-        } else {
-          showToast(json.message, 'error');
-        }
-      } catch (err) {
-        showToast('Gagal menyimpan mapel: ' + err.message, 'error');
-      } finally {
-        setLoading(false);
-      }
+        if (json.status === 'success') { closeModalMapel(); await loadAllData(); showToast(json.message); }
+        else showToast(json.message, 'error');
+      } catch (err) { showToast('Gagal menyimpan mapel: ' + err.message, 'error'); }
+      finally { setLoading(false); }
     }
-
     async function hapusMapel(kode) {
       if (!confirm('Hapus mata pelajaran ' + kode + '?')) return;
       setLoading(true, 'Menghapus mapel...');
       try {
         const json = await postToGAS({ action: 'deleteMapel', kode });
-        if (json.status === 'success') {
-          await loadAllData();
-          showToast(json.message);
-        } else {
-          showToast(json.message, 'error');
-        }
-      } catch (err) {
-        showToast('Gagal menghapus mapel: ' + err.message, 'error');
-      } finally {
-        setLoading(false);
-      }
+        if (json.status === 'success') { await loadAllData(); showToast(json.message); }
+        else showToast(json.message, 'error');
+      } catch (err) { showToast('Gagal menghapus mapel: ' + err.message, 'error'); }
+      finally { setLoading(false); }
     }
 
-    function renderTabelInputNilai() {
-      const nisn = document.getElementById('select-siswa-nilai').value;
-      const tbody = document.getElementById('tbody-input-nilai');
-      const tfoot = document.getElementById('tfoot-input-nilai');
-      const btnSimpan = document.getElementById('btn-simpan-nilai');
+    // =========================================================================
+    // INPUT NILAI TERPISAH PER KOMPONEN & IMPORT / EXPORT EXCEL
+    // =========================================================================
+    function switchKomponenNilai(komp) {
+      KOMPONEN_AKTIF = komp;
+      document.getElementById('judul-komponen-aktif').textContent = LABEL_KOMPONEN[komp] || komp;
 
-      if (!nisn) {
-        tbody.innerHTML = '<tr><td colspan="11" class="p-8 text-center text-slate-400">Silakan pilih siswa terlebih dahulu di atas.</td></tr>';
-        tfoot.classList.add('hidden');
-        btnSimpan.disabled = true;
+      document.querySelectorAll('.komp-btn').forEach(btn => {
+        if (btn.dataset.komp === komp) {
+          btn.classList.remove('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200');
+          btn.classList.add('bg-blue-600', 'text-white');
+        } else {
+          btn.classList.remove('bg-blue-600', 'text-white');
+          btn.classList.add('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200');
+        }
+      });
+
+      renderMatrixNilai();
+    }
+
+    function renderMatrixNilai() {
+      const thead = document.getElementById('thead-matrix-nilai');
+      const tbody = document.getElementById('tbody-matrix-nilai');
+      const siswaList = APP_DATA.siswa || [];
+      const sortedMapel = [...(APP_DATA.mapel || [])].sort((a, b) => Number(a.Urutan) - Number(b.Urutan));
+
+      if (siswaList.length === 0 || sortedMapel.length === 0) {
+        thead.innerHTML = '<tr><th class="p-3">Informasi</th></tr>';
+        tbody.innerHTML = '<tr><td class="p-6 text-center text-slate-400">Harap isi Data Siswa dan Mata Pelajaran terlebih dahulu pada menu "Data Siswa & Mapel".</td></tr>';
         return;
       }
 
-      btnSimpan.disabled = false;
-      tfoot.classList.remove('hidden');
+      // Header Tabel: No | NISN | Nama Siswa | [Kode Mapel 1] | [Kode Mapel 2] ...
+      thead.innerHTML = `
+        <tr>
+          <th class="p-2.5 border-r border-slate-700 w-10 text-center">No</th>
+          <th class="p-2.5 border-r border-slate-700 w-28">NISN</th>
+          <th class="p-2.5 border-r border-slate-700 min-w-[180px]">Nama Peserta Didik</th>
+          ${sortedMapel.map(m => `
+            <th class="p-2 border-r border-slate-700 text-center min-w-[75px]" title="${m.Nama_Mapel}">
+              <div>${m.Kode_Mapel}</div>
+              <div class="text-[9px] font-normal text-slate-300 truncate max-w-[70px] mx-auto">${m.Nama_Mapel}</div>
+            </th>
+          `).join('')}
+        </tr>
+      `;
 
-      const sortedMapel = [...(APP_DATA.mapel || [])].sort((a, b) => Number(a.Urutan) - Number(b.Urutan));
-      const nilaiSiswa = (APP_DATA.nilai || []).filter(n => String(n.NISN) === String(nisn));
+      // Pemetaan nilai cepat: mapel_nisn -> record
+      const nilaiMap = {};
+      (APP_DATA.nilai || []).forEach(n => {
+        nilaiMap[String(n.NISN) + '_' + String(n.Kode_Mapel)] = n;
+      });
 
-      tbody.innerHTML = sortedMapel.map((m, idx) => {
-        const rec = nilaiSiswa.find(n => String(n.Kode_Mapel) === String(m.Kode_Mapel)) || {};
-        return `
-          <tr class="hover:bg-slate-50" data-kode="${m.Kode_Mapel}">
-            <td class="p-2 text-center border-r border-slate-200">${idx + 1}</td>
-            <td class="p-2 font-medium border-r border-slate-200">${m.Nama_Mapel}</td>
-            ${['Sem1', 'Sem2', 'Sem3', 'Sem4', 'Sem5', 'Sem6', 'Nilai_Ujian'].map(field => `
+      tbody.innerHTML = siswaList.map((s, idx) => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-2 text-center border-r border-slate-200">${idx + 1}</td>
+          <td class="p-2 font-mono border-r border-slate-200">${s.NISN}</td>
+          <td class="p-2 font-semibold border-r border-slate-200 text-slate-800">${s.Nama_Lengkap}</td>
+          ${sortedMapel.map(m => {
+            const rec = nilaiMap[String(s.NISN) + '_' + String(m.Kode_Mapel)] || {};
+            const val = (rec[KOMPONEN_AKTIF] !== undefined && rec[KOMPONEN_AKTIF] !== '') ? rec[KOMPONEN_AKTIF] : '';
+            return `
               <td class="p-1 border-r border-slate-200">
                 <input type="number" step="0.01" min="0" max="100"
-                  data-field="${field}"
-                  value="${rec[field] !== undefined && rec[field] !== '' ? rec[field] : ''}"
-                  oninput="hitungSemuaRataRata()"
-                  class="nilai-inp w-full text-center py-1 px-1 border border-slate-200 rounded focus:ring-1 focus:ring-blue-500 outline-none" />
+                  data-nisn="${s.NISN}"
+                  data-kode="${m.Kode_Mapel}"
+                  value="${val}"
+                  class="matrix-inp w-full text-center py-1 px-1 border border-slate-200 rounded focus:ring-1 focus:ring-blue-500 outline-none" />
               </td>
-            `).join('')}
-            <td class="p-2 text-center font-semibold text-emerald-700 bg-emerald-50/50 border-r border-slate-200 row-avg-1to5">-</td>
-            <td class="p-2 text-center font-bold text-blue-700 bg-blue-50/50 row-avg-akhir">-</td>
-          </tr>
-        `;
-      }).join('');
-
-      hitungSemuaRataRata();
+            `;
+          }).join('')}
+        </tr>
+      `).join('');
     }
 
-    function hitungSemuaRataRata() {
-      const rows = document.querySelectorAll('#tbody-input-nilai tr[data-kode]');
-      const colSums = { Sem1: [], Sem2: [], Sem3: [], Sem4: [], Sem5: [], Sem6: [], Nilai_Ujian: [], avg1to5: [], avgAkhir: [] };
+    // Download Template Excel sesuai Komponen Nilai Aktif
+    function downloadTemplateExcel() {
+      const siswaList = APP_DATA.siswa || [];
+      const sortedMapel = [...(APP_DATA.mapel || [])].sort((a, b) => Number(a.Urutan) - Number(b.Urutan));
 
-      rows.forEach(row => {
-        const getVal = (f) => {
-          const v = row.querySelector(`input[data-field="${f}"]`).value;
-          return v !== '' && !isNaN(v) ? parseFloat(v) : null;
+      if (siswaList.length === 0) {
+        showToast('Tambahkan data siswa terlebih dahulu sebelum mengunduh template.', 'warning');
+        return;
+      }
+
+      const nilaiMap = {};
+      (APP_DATA.nilai || []).forEach(n => {
+        nilaiMap[String(n.NISN) + '_' + String(n.Kode_Mapel)] = n;
+      });
+
+      const rows = siswaList.map((s, i) => {
+        const rowObj = {
+          No: i + 1,
+          NISN: String(s.NISN),
+          Nama_Siswa: s.Nama_Lengkap
         };
-
-        const s1 = getVal('Sem1'), s2 = getVal('Sem2'), s3 = getVal('Sem3'),
-              s4 = getVal('Sem4'), s5 = getVal('Sem5'), s6 = getVal('Sem6'),
-              uj = getVal('Nilai_Ujian');
-
-        if (s1 !== null) colSums.Sem1.push(s1);
-        if (s2 !== null) colSums.Sem2.push(s2);
-        if (s3 !== null) colSums.Sem3.push(s3);
-        if (s4 !== null) colSums.Sem4.push(s4);
-        if (s5 !== null) colSums.Sem5.push(s5);
-        if (s6 !== null) colSums.Sem6.push(s6);
-        if (uj !== null) colSums.Nilai_Ujian.push(uj);
-
-        const arr1to5 = [s1, s2, s3, s4, s5].filter(x => x !== null);
-        const avg1to5 = arr1to5.length > 0 ? (arr1to5.reduce((a, b) => a + b, 0) / arr1to5.length) : null;
-        row.querySelector('.row-avg-1to5').textContent = avg1to5 !== null ? avg1to5.toFixed(2) : '-';
-        if (avg1to5 !== null) colSums.avg1to5.push(avg1to5);
-
-        const arrSem1to6 = [s1, s2, s3, s4, s5, s6].filter(x => x !== null);
-        let nilaiAkhir = null;
-        if (arrSem1to6.length > 0 && uj !== null) {
-          const rataRapor = arrSem1to6.reduce((a, b) => a + b, 0) / arrSem1to6.length;
-          nilaiAkhir = (rataRapor + uj) / 2;
-        } else if (arrSem1to6.length > 0) {
-          nilaiAkhir = arrSem1to6.reduce((a, b) => a + b, 0) / arrSem1to6.length;
-        }
-        row.querySelector('.row-avg-akhir').textContent = nilaiAkhir !== null ? nilaiAkhir.toFixed(2) : '-';
-        if (nilaiAkhir !== null) colSums.avgAkhir.push(nilaiAkhir);
+        sortedMapel.forEach(m => {
+          const rec = nilaiMap[String(s.NISN) + '_' + String(m.Kode_Mapel)] || {};
+          rowObj[m.Kode_Mapel] = (rec[KOMPONEN_AKTIF] !== undefined && rec[KOMPONEN_AKTIF] !== '') ? Number(rec[KOMPONEN_AKTIF]) : '';
+        });
+        return rowObj;
       });
 
-      const mean = (arr) => arr.length > 0 ? (arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(2) : '-';
-      document.getElementById('avg-sem1').textContent = mean(colSums.Sem1);
-      document.getElementById('avg-sem2').textContent = mean(colSums.Sem2);
-      document.getElementById('avg-sem3').textContent = mean(colSums.Sem3);
-      document.getElementById('avg-sem4').textContent = mean(colSums.Sem4);
-      document.getElementById('avg-sem5').textContent = mean(colSums.Sem5);
-      document.getElementById('avg-sem6').textContent = mean(colSums.Sem6);
-      document.getElementById('avg-ujian').textContent = mean(colSums.Nilai_Ujian);
-      document.getElementById('avg-1to5').textContent = mean(colSums.avg1to5);
-      document.getElementById('avg-akhir').textContent = mean(colSums.avgAkhir);
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, KOMPONEN_AKTIF);
+      XLSX.writeFile(wb, `Template_${KOMPONEN_AKTIF}.xlsx`);
     }
 
-    async function simpanNilaiSiswa() {
-      const nisn = document.getElementById('select-siswa-nilai').value;
-      if (!nisn) return;
+    // Import Excel ke Tabel Input Aktif
+    function importDariExcel(event) {
+      const file = event.target.files[0];
+      if (!file) return;
 
-      const rows = document.querySelectorAll('#tbody-input-nilai tr[data-kode]');
-      const nilaiList = [];
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const jsonRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
 
-      rows.forEach(row => {
-        const kode = row.dataset.kode;
-        const item = { Kode_Mapel: kode };
-        ['Sem1', 'Sem2', 'Sem3', 'Sem4', 'Sem5', 'Sem6', 'Nilai_Ujian'].forEach(f => {
-          const val = row.querySelector(`input[data-field="${f}"]`).value;
-          item[f] = val !== '' ? parseFloat(val) : '';
+          let countTerisi = 0;
+          jsonRows.forEach(row => {
+            const nisn = String(row.NISN || row.nisn || '').trim();
+            if (!nisn) return;
+
+            Object.keys(row).forEach(colKey => {
+              const kode = colKey.trim().toUpperCase();
+              if (['NO', 'NISN', 'NAMA_SISWA', 'NAMA'].includes(kode)) return;
+
+              const inputEl = document.querySelector(`.matrix-inp[data-nisn="${nisn}"][data-kode="${kode}"]`);
+              if (inputEl && row[colKey] !== '' && !isNaN(row[colKey])) {
+                inputEl.value = parseFloat(row[colKey]);
+                inputEl.classList.add('bg-emerald-50', 'border-emerald-400');
+                countTerisi++;
+              }
+            });
+          });
+
+          event.target.value = ''; // reset file input
+          showToast(`Berhasil membaca ${countTerisi} sel nilai dari Excel. Klik "Simpan Semua Perubahan" untuk menyimpan ke database.`);
+        } catch (err) {
+          showToast('File Excel tidak dapat dibaca: ' + err.message, 'error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    async function simpanKomponenNilai() {
+      const inputs = document.querySelectorAll('.matrix-inp');
+      const updates = [];
+      inputs.forEach(inp => {
+        updates.push({
+          NISN: inp.dataset.nisn,
+          Kode_Mapel: inp.dataset.kode,
+          nilai: inp.value !== '' ? parseFloat(inp.value) : ''
         });
-        nilaiList.push(item);
       });
 
-      setLoading(true, 'Menyimpan rekap nilai siswa...');
+      setLoading(true, `Menyimpan ${LABEL_KOMPONEN[KOMPONEN_AKTIF]}...`);
       try {
-        const json = await postToGAS({ action: 'saveNilaiSiswa', nisn, nilaiList });
+        const json = await postToGAS({
+          action: 'saveNilaiBatchKomponen',
+          komponen: KOMPONEN_AKTIF,
+          updates
+        });
         if (json.status === 'success') {
           await loadAllData();
-          document.getElementById('select-siswa-nilai').value = nisn;
-          renderTabelInputNilai();
           showToast(json.message);
         } else {
           showToast(json.message, 'error');
@@ -1002,6 +988,9 @@
       }
     }
 
+    // =========================================================================
+    // KALKULASI & CETAK DOKUMEN A4 (SKL, TRANSKRIP, REKAP SEM 1-5)
+    // =========================================================================
     function buildKopSuratHTML() {
       const p = APP_DATA.pengaturan || {};
       const logoKiri = p.logo_yayasan
@@ -1062,7 +1051,8 @@
         const s1 = parseNum(rec.Sem1), s2 = parseNum(rec.Sem2),
               s3 = parseNum(rec.Sem3), s4 = parseNum(rec.Sem4),
               s5 = parseNum(rec.Sem5), s6 = parseNum(rec.Sem6),
-              uj = parseNum(rec.Nilai_Ujian);
+              uj = parseNum(rec.Nilai_Ujian),
+              pr = parseNum(rec.Ujian_Praktek);
 
         const arr1to5 = [s1, s2, s3, s4, s5].filter(x => x !== null);
         const avg1to5 = arr1to5.length > 0 ? (arr1to5.reduce((a, b) => a + b, 0) / arr1to5.length) : null;
@@ -1070,11 +1060,13 @@
         const arr1to6 = [s1, s2, s3, s4, s5, s6].filter(x => x !== null);
         const avg1to6 = arr1to6.length > 0 ? (arr1to6.reduce((a, b) => a + b, 0) / arr1to6.length) : null;
 
+        // Perhitungan Nilai Akhir: 60% Rata-rata 6 Semester + 15% Ujian + 15% Ujian Praktek
         let nilaiAkhir = null;
-        if (avg1to6 !== null && uj !== null) {
-          nilaiAkhir = (avg1to6 + uj) / 2;
-        } else if (avg1to6 !== null) {
-          nilaiAkhir = avg1to6;
+        if (avg1to6 !== null || uj !== null || pr !== null) {
+          const valSem = avg1to6 !== null ? avg1to6 : 0;
+          const valUj = uj !== null ? uj : 0;
+          const valPr = pr !== null ? pr : 0;
+          nilaiAkhir = (valSem * 0.60) + (valUj * 0.15) + (valPr * 0.15);
         }
 
         return {
@@ -1082,7 +1074,7 @@
           kode: m.Kode_Mapel,
           nama: m.Nama_Mapel,
           kelompok: m.Kelompok,
-          s1, s2, s3, s4, s5, s6, uj,
+          s1, s2, s3, s4, s5, s6, uj, pr,
           avg1to5, avg1to6, nilaiAkhir
         };
       });
@@ -1113,12 +1105,16 @@
       btnPrint.disabled = false;
       const p = APP_DATA.pengaturan || {};
       const listNilai = getRekapNilaiSiswa(nisn);
+      const meanCol = (arr) => {
+        const valid = arr.filter(x => x !== null);
+        return valid.length > 0 ? (valid.reduce((a, b) => a + b, 0) / valid.length).toFixed(2) : '-';
+      };
 
       let html = buildKopSuratHTML();
 
+      // 1. SURAT KETERANGAN LULUS (SKL)
       if (jenis === 'skl') {
-        const validAkhir = listNilai.map(x => x.nilaiAkhir).filter(x => x !== null);
-        const rataAkhirTotal = validAkhir.length > 0 ? (validAkhir.reduce((a, b) => a + b, 0) / validAkhir.length).toFixed(2) : '-';
+        const rataAkhirTotal = meanCol(listNilai.map(x => x.nilaiAkhir));
 
         html += `
           <div style="text-align: center; margin-bottom: 12px;">
@@ -1149,25 +1145,34 @@
 
           <p style="font-size: 10pt; margin-bottom: 6px;">Dengan daftar nilai kelulusan sebagai berikut:</p>
 
-          <table style="width: 100%; border-collapse: collapse; font-size: 9.5pt;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 9pt;">
             <thead>
               <tr style="background-color: #f1f5f9;">
-                <th style="border: 1px solid #000; padding: 4px; width: 32px; text-align: center;">No</th>
+                <th style="border: 1px solid #000; padding: 4px; width: 28px; text-align: center;">No</th>
                 <th style="border: 1px solid #000; padding: 4px; text-align: left;">Mata Pelajaran</th>
-                <th style="border: 1px solid #000; padding: 4px; width: 95px; text-align: center;">Nilai Akhir</th>
+                <th style="border: 1px solid #000; padding: 4px; width: 65px; text-align: center;">Rata Rapor</th>
+                <th style="border: 1px solid #000; padding: 4px; width: 60px; text-align: center;">Ujian</th>
+                <th style="border: 1px solid #000; padding: 4px; width: 65px; text-align: center;">Ujian Praktek</th>
+                <th style="border: 1px solid #000; padding: 4px; width: 70px; text-align: center;">Nilai Akhir</th>
               </tr>
             </thead>
             <tbody>
               ${listNilai.map(m => `
                 <tr>
-                  <td style="border: 1px solid #000; padding: 3px 5px; text-align: center;">${m.no}</td>
+                  <td style="border: 1px solid #000; padding: 3px 4px; text-align: center;">${m.no}</td>
                   <td style="border: 1px solid #000; padding: 3px 6px;">${m.nama}</td>
-                  <td style="border: 1px solid #000; padding: 3px 5px; text-align: center;">${fmtNilai(m.nilaiAkhir)}</td>
+                  <td style="border: 1px solid #000; padding: 3px 4px; text-align: center;">${fmtNilai(m.avg1to6)}</td>
+                  <td style="border: 1px solid #000; padding: 3px 4px; text-align: center;">${fmtNilai(m.uj)}</td>
+                  <td style="border: 1px solid #000; padding: 3px 4px; text-align: center;">${fmtNilai(m.pr)}</td>
+                  <td style="border: 1px solid #000; padding: 3px 4px; text-align: center; font-weight: bold;">${fmtNilai(m.nilaiAkhir)}</td>
                 </tr>
               `).join('')}
               <tr style="font-weight: bold; background-color: #f8fafc;">
-                <td colspan="2" style="border: 1px solid #000; padding: 4px 6px; text-align: right;">Rata-Rata Nilai</td>
-                <td style="border: 1px solid #000; padding: 4px 5px; text-align: center;">${rataAkhirTotal}</td>
+                <td colspan="2" style="border: 1px solid #000; padding: 4px 6px; text-align: right;">Rata-Rata</td>
+                <td style="border: 1px solid #000; padding: 4px; text-align: center;">${meanCol(listNilai.map(x => x.avg1to6))}</td>
+                <td style="border: 1px solid #000; padding: 4px; text-align: center;">${meanCol(listNilai.map(x => x.uj))}</td>
+                <td style="border: 1px solid #000; padding: 4px; text-align: center;">${meanCol(listNilai.map(x => x.pr))}</td>
+                <td style="border: 1px solid #000; padding: 4px; text-align: center;">${rataAkhirTotal}</td>
               </tr>
             </tbody>
           </table>
@@ -1177,12 +1182,10 @@
           </p>
         `;
         html += buildTandaTanganHTML(true);
-      } else if (jenis === 'transkrip') {
-        const meanCol = (arr) => {
-          const valid = arr.filter(x => x !== null);
-          return valid.length > 0 ? (valid.reduce((a, b) => a + b, 0) / valid.length).toFixed(2) : '-';
-        };
+      }
 
+      // 2. TRANSKRIP NILAI AKHIR (SEM 1-6 + UJIAN + UJIAN PRAKTEK + NILAI AKHIR)
+      else if (jenis === 'transkrip') {
         html += `
           <div style="text-align: center; margin-bottom: 12px;">
             <div style="font-size: 12pt; font-weight: bold; text-decoration: underline;">TRANSKRIP NILAI AKHIR</div>
@@ -1191,8 +1194,8 @@
 
           <table style="width: 100%; font-size: 10pt; line-height: 1.35; margin-bottom: 10px;">
             <tr>
-              <td style="width: 150px;">Nama Lengkap</td><td style="width: 10px;">:</td><td style="font-weight: bold;">${siswa.Nama_Lengkap}</td>
-              <td style="width: 120px;">NIS / NISN</td><td style="width: 10px;">:</td><td>${siswa.NIS} / ${siswa.NISN}</td>
+              <td style="width: 140px;">Nama Lengkap</td><td style="width: 10px;">:</td><td style="font-weight: bold;">${siswa.Nama_Lengkap}</td>
+              <td style="width: 110px;">NIS / NISN</td><td style="width: 10px;">:</td><td>${siswa.NIS} / ${siswa.NISN}</td>
             </tr>
             <tr>
               <td>Tempat, Tgl Lahir</td><td>:</td><td>${siswa.Tempat_Lahir}, ${siswa.Tanggal_Lahir}</td>
@@ -1200,63 +1203,64 @@
             </tr>
           </table>
 
-          <table style="width: 100%; border-collapse: collapse; font-size: 9pt;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 8.5pt;">
             <thead>
               <tr style="background-color: #f1f5f9;">
-                <th rowspan="2" style="border: 1px solid #000; padding: 4px; width: 28px; text-align: center;">No</th>
-                <th rowspan="2" style="border: 1px solid #000; padding: 4px; text-align: left;">Mata Pelajaran</th>
-                <th colspan="6" style="border: 1px solid #000; padding: 3px; text-align: center;">Nilai Rapor Semester</th>
-                <th rowspan="2" style="border: 1px solid #000; padding: 3px; width: 52px; text-align: center;">Rata Rapor</th>
-                <th rowspan="2" style="border: 1px solid #000; padding: 3px; width: 52px; text-align: center;">Nilai Ujian</th>
-                <th rowspan="2" style="border: 1px solid #000; padding: 3px; width: 55px; text-align: center;">Nilai Akhir</th>
+                <th rowspan="2" style="border: 1px solid #000; padding: 3px; width: 24px; text-align: center;">No</th>
+                <th rowspan="2" style="border: 1px solid #000; padding: 3px; text-align: left;">Mata Pelajaran</th>
+                <th colspan="6" style="border: 1px solid #000; padding: 2px; text-align: center;">Nilai Rapor Semester</th>
+                <th rowspan="2" style="border: 1px solid #000; padding: 2px; width: 44px; text-align: center;">Rata Rapor</th>
+                <th rowspan="2" style="border: 1px solid #000; padding: 2px; width: 42px; text-align: center;">Ujian</th>
+                <th rowspan="2" style="border: 1px solid #000; padding: 2px; width: 45px; text-align: center;">Ujian Praktek</th>
+                <th rowspan="2" style="border: 1px solid #000; padding: 2px; width: 48px; text-align: center;">Nilai Akhir</th>
               </tr>
               <tr style="background-color: #f1f5f9;">
-                <th style="border: 1px solid #000; padding: 2px; width: 36px; text-align: center;">1</th>
-                <th style="border: 1px solid #000; padding: 2px; width: 36px; text-align: center;">2</th>
-                <th style="border: 1px solid #000; padding: 2px; width: 36px; text-align: center;">3</th>
-                <th style="border: 1px solid #000; padding: 2px; width: 36px; text-align: center;">4</th>
-                <th style="border: 1px solid #000; padding: 2px; width: 36px; text-align: center;">5</th>
-                <th style="border: 1px solid #000; padding: 2px; width: 36px; text-align: center;">6</th>
+                <th style="border: 1px solid #000; padding: 2px; width: 32px; text-align: center;">1</th>
+                <th style="border: 1px solid #000; padding: 2px; width: 32px; text-align: center;">2</th>
+                <th style="border: 1px solid #000; padding: 2px; width: 32px; text-align: center;">3</th>
+                <th style="border: 1px solid #000; padding: 2px; width: 32px; text-align: center;">4</th>
+                <th style="border: 1px solid #000; padding: 2px; width: 32px; text-align: center;">5</th>
+                <th style="border: 1px solid #000; padding: 2px; width: 32px; text-align: center;">6</th>
               </tr>
             </thead>
             <tbody>
               ${listNilai.map(m => `
                 <tr>
-                  <td style="border: 1px solid #000; padding: 3px; text-align: center;">${m.no}</td>
-                  <td style="border: 1px solid #000; padding: 3px 5px;">${m.nama}</td>
-                  <td style="border: 1px solid #000; padding: 3px; text-align: center;">${fmtNilai(m.s1)}</td>
-                  <td style="border: 1px solid #000; padding: 3px; text-align: center;">${fmtNilai(m.s2)}</td>
-                  <td style="border: 1px solid #000; padding: 3px; text-align: center;">${fmtNilai(m.s3)}</td>
-                  <td style="border: 1px solid #000; padding: 3px; text-align: center;">${fmtNilai(m.s4)}</td>
-                  <td style="border: 1px solid #000; padding: 3px; text-align: center;">${fmtNilai(m.s5)}</td>
-                  <td style="border: 1px solid #000; padding: 3px; text-align: center;">${fmtNilai(m.s6)}</td>
-                  <td style="border: 1px solid #000; padding: 3px; text-align: center;">${fmtNilai(m.avg1to6)}</td>
-                  <td style="border: 1px solid #000; padding: 3px; text-align: center;">${fmtNilai(m.uj)}</td>
-                  <td style="border: 1px solid #000; padding: 3px; text-align: center; font-weight: bold;">${fmtNilai(m.nilaiAkhir)}</td>
+                  <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${m.no}</td>
+                  <td style="border: 1px solid #000; padding: 2.5px 4px;">${m.nama}</td>
+                  <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${fmtNilai(m.s1)}</td>
+                  <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${fmtNilai(m.s2)}</td>
+                  <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${fmtNilai(m.s3)}</td>
+                  <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${fmtNilai(m.s4)}</td>
+                  <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${fmtNilai(m.s5)}</td>
+                  <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${fmtNilai(m.s6)}</td>
+                  <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${fmtNilai(m.avg1to6)}</td>
+                  <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${fmtNilai(m.uj)}</td>
+                  <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${fmtNilai(m.pr)}</td>
+                  <td style="border: 1px solid #000; padding: 2.5px; text-align: center; font-weight: bold;">${fmtNilai(m.nilaiAkhir)}</td>
                 </tr>
               `).join('')}
               <tr style="font-weight: bold; background-color: #f8fafc;">
-                <td colspan="2" style="border: 1px solid #000; padding: 4px 6px; text-align: right;">Rata-Rata</td>
-                <td style="border: 1px solid #000; padding: 3px; text-align: center;">${meanCol(listNilai.map(x => x.s1))}</td>
-                <td style="border: 1px solid #000; padding: 3px; text-align: center;">${meanCol(listNilai.map(x => x.s2))}</td>
-                <td style="border: 1px solid #000; padding: 3px; text-align: center;">${meanCol(listNilai.map(x => x.s3))}</td>
-                <td style="border: 1px solid #000; padding: 3px; text-align: center;">${meanCol(listNilai.map(x => x.s4))}</td>
-                <td style="border: 1px solid #000; padding: 3px; text-align: center;">${meanCol(listNilai.map(x => x.s5))}</td>
-                <td style="border: 1px solid #000; padding: 3px; text-align: center;">${meanCol(listNilai.map(x => x.s6))}</td>
-                <td style="border: 1px solid #000; padding: 3px; text-align: center;">${meanCol(listNilai.map(x => x.avg1to6))}</td>
-                <td style="border: 1px solid #000; padding: 3px; text-align: center;">${meanCol(listNilai.map(x => x.uj))}</td>
-                <td style="border: 1px solid #000; padding: 3px; text-align: center;">${meanCol(listNilai.map(x => x.nilaiAkhir))}</td>
+                <td colspan="2" style="border: 1px solid #000; padding: 3px 5px; text-align: right;">Rata-Rata</td>
+                <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${meanCol(listNilai.map(x => x.s1))}</td>
+                <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${meanCol(listNilai.map(x => x.s2))}</td>
+                <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${meanCol(listNilai.map(x => x.s3))}</td>
+                <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${meanCol(listNilai.map(x => x.s4))}</td>
+                <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${meanCol(listNilai.map(x => x.s5))}</td>
+                <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${meanCol(listNilai.map(x => x.s6))}</td>
+                <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${meanCol(listNilai.map(x => x.avg1to6))}</td>
+                <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${meanCol(listNilai.map(x => x.uj))}</td>
+                <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${meanCol(listNilai.map(x => x.pr))}</td>
+                <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${meanCol(listNilai.map(x => x.nilaiAkhir))}</td>
               </tr>
             </tbody>
           </table>
         `;
         html += buildTandaTanganHTML(false);
-      } else if (jenis === 'rekap15') {
-        const meanCol = (arr) => {
-          const valid = arr.filter(x => x !== null);
-          return valid.length > 0 ? (valid.reduce((a, b) => a + b, 0) / valid.length).toFixed(2) : '-';
-        };
+      }
 
+      // 3. SURAT KETERANGAN REKAPITULASI NILAI RAPOR SEMESTER 1 - 5
+      else if (jenis === 'rekap15') {
         html += `
           <div style="text-align: center; margin-bottom: 12px;">
             <div style="font-size: 11.5pt; font-weight: bold; text-decoration: underline;">SURAT KETERANGAN REKAPITULASI NILAI RAPOR</div>
