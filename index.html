@@ -6,7 +6,6 @@
   <title>Sistem Rekap Nilai, Leger & Kelulusan</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Library Excel (SheetJS) untuk Download Template & Import .xlsx -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <style id="dynamic-page-style">
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
@@ -43,7 +42,68 @@
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-lg shadow-lg text-white text-sm font-medium transition-all"></div>
 
-  <div class="min-h-screen flex flex-col md:flex-row no-print">
+  <!-- ===================================================================== -->
+  <!-- HALAMAN LOGIN UTAMA (PERTAMA KALI MASUK)                                -->
+  <!-- ===================================================================== -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 border border-slate-200">
+      <div class="text-center mb-6">
+        <div class="w-14 h-14 rounded-2xl bg-blue-600 text-white flex items-center justify-center mx-auto mb-3 shadow-md">
+          <i data-lucide="graduation-cap" class="w-8 h-8"></i>
+        </div>
+        <h1 class="text-lg font-bold text-slate-800 uppercase" id="login-school-title">SMP PANGERAN DIPONEGORO KARANGGAYAM</h1>
+        <p class="text-xs text-slate-500 mt-1">Sistem Pengolahan Nilai Kelulusan, Leger, SKL &amp; Transkrip</p>
+      </div>
+
+      <form onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Username</label>
+          <div class="relative">
+            <input type="text" id="login-username" required placeholder="Masukkan username" autocomplete="username"
+              class="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+            <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Sandi / Password</label>
+          <div class="relative">
+            <input type="password" id="login-password" required placeholder="Masukkan sandi" autocomplete="current-password"
+              class="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Tahun Ajaran</label>
+          <div class="relative">
+            <select id="login-tahun" class="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white font-semibold text-blue-700">
+              <option value="2026/2027">Tahun 2026/2027</option>
+              <option value="2027/2028">Tahun 2027/2028</option>
+              <option value="2028/2029">Tahun 2028/2029</option>
+              <option value="2029/2030">Tahun 2029/2030</option>
+              <option value="2030/2031">Tahun 2030/2031</option>
+              <option value="2031/2032">Tahun 2031/2032</option>
+              <option value="2032/2033">Tahun 2032/2033</option>
+              <option value="2033/2034">Tahun 2033/2034</option>
+              <option value="2034/2035">Tahun 2034/2035</option>
+            </select>
+            <i data-lucide="calendar" class="w-4 h-4 text-blue-600 absolute left-3 top-3"></i>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1">Data tersimpan terpisah per tahun ajaran (data tahun sebelumnya tetap aman).</p>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-lg shadow-md flex items-center justify-center gap-2 transition mt-2">
+          <i data-lucide="log-in" class="w-4 h-4"></i> Masuk ke Aplikasi
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APLIKASI UTAMA (TAMPIL SETELAH LOGIN BERHASIL)                        -->
+  <!-- ===================================================================== -->
+  <div id="main-app" class="min-h-screen hidden flex-col md:flex-row no-print">
     <!-- Sidebar Navigasi -->
     <aside class="w-full md:w-64 bg-slate-900 text-slate-200 flex flex-col shrink-0">
       <div class="p-5 border-b border-slate-800 flex items-center gap-3">
@@ -52,7 +112,9 @@
         </div>
         <div class="overflow-hidden">
           <h1 class="font-bold text-white text-sm truncate" id="sidebar-school-name">E-KELULUSAN</h1>
-          <p class="text-xs text-slate-400 truncate">Rekap Nilai Kelas 7–9</p>
+          <span id="badge-tahun-aktif" class="inline-block mt-0.5 px-2 py-0.5 bg-blue-600/30 border border-blue-500/40 text-blue-300 rounded text-[10px] font-semibold">
+            TA 2026/2027
+          </span>
         </div>
       </div>
 
@@ -79,9 +141,12 @@
         </button>
       </nav>
 
-      <div class="p-4 border-t border-slate-800 text-xs text-slate-400">
+      <div class="p-4 border-t border-slate-800 space-y-2 text-xs text-slate-400">
         <button onclick="loadAllData()" class="w-full py-2 px-3 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg flex items-center justify-center gap-2 transition">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sinkronkan Data
+        </button>
+        <button onclick="handleLogout()" class="w-full py-2 px-3 bg-red-950/60 hover:bg-red-900/70 text-red-300 border border-red-900/50 rounded-lg flex items-center justify-center gap-2 transition">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Keluar / Ganti Tahun
         </button>
       </div>
     </aside>
@@ -128,7 +193,7 @@
               </h3>
               <div>
                 <label class="block text-xs font-medium text-slate-700 mb-1">Nama Sekolah</label>
-                <input type="text" id="set-sekolah" required placeholder="Contoh: SMP PANGERAN DIPONEGORO" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+                <input type="text" id="set-sekolah" required placeholder="Contoh: SMP PANGERAN DIPONEGORO KARANGGAYAM" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
               </div>
               <div>
                 <label class="block text-xs font-medium text-slate-700 mb-1">Logo Sekolah (Kanan Kop)</label>
@@ -201,8 +266,8 @@
         <div class="bg-white rounded-xl shadow-xs border border-slate-200 p-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
             <div>
-              <h2 class="text-lg font-bold text-slate-800">Daftar Peserta Didik (Kelas 9 / Lulusan)</h2>
-              <p class="text-xs text-slate-500">Data identitas siswa untuk SKL, Transkrip, Leger, dan Surat Rekap Semester 1–5.</p>
+              <h2 class="text-lg font-bold text-slate-800">Daftar Peserta Didik — Tahun Ajaran <span class="label-tahun-text text-blue-700">2026/2027</span></h2>
+              <p class="text-xs text-slate-500">Data siswa terkelompok sesuai Tahun Ajaran yang dipilih saat login.</p>
             </div>
             <button onclick="openModalSiswa()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg flex items-center gap-2 shrink-0">
               <i data-lucide="user-plus" class="w-4 h-4"></i> Tambah Siswa
@@ -223,7 +288,7 @@
                 </tr>
               </thead>
               <tbody id="tbody-siswa" class="divide-y divide-slate-200">
-                <tr><td colspan="7" class="p-4 text-center text-slate-400">Belum ada data siswa.</td></tr>
+                <tr><td colspan="7" class="p-4 text-center text-slate-400">Belum ada data siswa pada tahun ajaran ini.</td></tr>
               </tbody>
             </table>
           </div>
@@ -263,7 +328,7 @@
       <section id="tab-nilai" class="tab-content hidden max-w-7xl mx-auto space-y-6">
         <div class="bg-white rounded-xl shadow-xs border border-slate-200 p-6">
           <div class="mb-4">
-            <h2 class="text-lg font-bold text-slate-800">Input & Impor Excel Nilai Per Tahap (Sem 1–6, Ujian & Ujian Praktek)</h2>
+            <h2 class="text-lg font-bold text-slate-800">Input &amp; Impor Excel Nilai — Tahun Ajaran <span class="label-tahun-text text-blue-700">2026/2027</span></h2>
             <p class="text-xs text-slate-500">Pilih tahap nilai di bawah ini. Isi langsung pada tabel atau gunakan <strong>Template Excel</strong> dan <strong>Import Excel (.xlsx)</strong>.</p>
           </div>
 
@@ -301,7 +366,6 @@
             </div>
           </div>
 
-          <!-- Info Rumus -->
           <div class="mb-4 p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-[11px] text-amber-900">
             <strong>Rumus Nilai Akhir (100%):</strong> Bobot Rapor Sem 1–6 (<strong>60%</strong>) + Bobot Ujian Praktek (<strong>25%</strong>) + Bobot Ujian Sekolah (<strong>15%</strong>).
           </div>
@@ -319,12 +383,12 @@
         </div>
       </section>
 
-      <!-- TAB 4: MENU BARU - LEGER NILAI (PER MAPEL & TOTAL NILAI PER ANAK) -->
+      <!-- TAB 4: LEGER NILAI (PER MAPEL & TOTAL NILAI PER ANAK) -->
       <section id="tab-leger" class="tab-content hidden max-w-7xl mx-auto space-y-6">
         <div class="bg-white rounded-xl shadow-xs border border-slate-200 p-6">
           <div class="mb-4">
-            <h2 class="text-lg font-bold text-slate-800">Leger Nilai Kelulusan (Kelas 7–9)</h2>
-            <p class="text-xs text-slate-500">Pilih format tampilan Leger untuk melihat rincian perhitungan bobot per mata pelajaran atau rekap total nilai akhir seluruh siswa.</p>
+            <h2 class="text-lg font-bold text-slate-800">Leger Nilai Kelulusan — Tahun Ajaran <span class="label-tahun-text text-blue-700">2026/2027</span></h2>
+            <p class="text-xs text-slate-500">Pilih format tampilan Leger untuk melihat rincian pengolahan nilai per mata pelajaran atau rekap total nilai akhir seluruh siswa.</p>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
@@ -332,7 +396,7 @@
               <label class="block text-xs font-semibold text-slate-700 mb-1.5">1. Pilih Format Leger:</label>
               <select id="select-mode-leger" onchange="toggleFilterMapelLeger(); renderLeger();" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white">
                 <option value="per_mapel">Leger Per Mapel (Smt 1–6, Bobot 60%, Praktek 25%, Ujian 15%)</option>
-                <option value="total_anak">Leger Total Nilai Per Anak (Rekap Semua Mapel & Jumlah)</option>
+                <option value="total_anak">Leger Total Nilai Per Anak (Rekap Semua Mapel &amp; Jumlah)</option>
               </select>
             </div>
 
@@ -354,7 +418,6 @@
           </div>
         </div>
 
-        <!-- Area Pratinjau Leger (Landscape) -->
         <div class="bg-slate-200/70 p-4 md:p-6 rounded-xl border border-slate-300 overflow-x-auto flex justify-center">
           <div id="leger-preview-wrapper" class="bg-white shadow-md min-w-[297mm] p-[12mm] text-black" style="font-family: 'Times New Roman', Times, serif;">
             <div class="py-24 text-center text-slate-400 text-sm" style="font-family: 'Inter', sans-serif;">
@@ -368,7 +431,7 @@
       <section id="tab-cetak" class="tab-content hidden max-w-5xl mx-auto space-y-6">
         <div class="bg-white rounded-xl shadow-xs border border-slate-200 p-6">
           <div class="mb-4">
-            <h2 class="text-lg font-bold text-slate-800">Cetak Dokumen Kelulusan & Rekap Nilai</h2>
+            <h2 class="text-lg font-bold text-slate-800">Cetak Dokumen Kelulusan &amp; Rekap Nilai — Tahun Ajaran <span class="label-tahun-text text-blue-700">2026/2027</span></h2>
             <p class="text-xs text-slate-500">SKL dan Transkrip Nilai menampilkan Nilai Akhir per mata pelajaran. Pilih siswa dan jenis dokumen untuk mencetak A4.</p>
           </div>
 
@@ -517,6 +580,7 @@
       nilai: []
     };
 
+    let TAHUN_AKTIF = '2026/2027';
     let KOMPONEN_AKTIF = 'Sem1';
     const LABEL_KOMPONEN = {
       Sem1: '1. Nilai Rapor Semester 1 (Kelas VII)',
@@ -531,12 +595,48 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
-      if (GAS_URL && !GAS_URL.includes('PASTE_URL') && !GAS_URL.includes('googleusercontent.com')) {
-        loadAllData();
-      } else {
-        showToast('Periksa GAS_URL: harus memakai link https://script.google.com/macros/s/.../exec', 'warning');
-      }
     });
+
+    // =========================================================================
+    // LOGIN & LOGOUT DENGAN FILTER TAHUN AJARAN (2026/2027 - 2034/2035)
+    // =========================================================================
+    async function handleLogin(e) {
+      e.preventDefault();
+      const user = document.getElementById('login-username').value.trim();
+      const pass = document.getElementById('login-password').value.trim();
+      const tahun = document.getElementById('login-tahun').value;
+
+      if (user !== 'admin' || pass !== 'spandigojaya') {
+        showToast('Username atau Sandi salah!', 'error');
+        return;
+      }
+
+      TAHUN_AKTIF = tahun;
+      document.getElementById('badge-tahun-aktif').textContent = 'TA ' + TAHUN_AKTIF;
+      document.querySelectorAll('.label-tahun-text').forEach(el => el.textContent = TAHUN_AKTIF);
+
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('main-app').classList.remove('hidden');
+      document.getElementById('main-app').classList.add('flex');
+
+      await loadAllData();
+    }
+
+    function handleLogout() {
+      document.getElementById('main-app').classList.add('hidden');
+      document.getElementById('main-app').classList.remove('flex');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('login-password').value = '';
+    }
+
+    // Helper mengambil data siswa & nilai khusus Tahun Ajaran yang dipilih saat login
+    function getSiswaTahunIni() {
+      return (APP_DATA.siswa || []).filter(s => String(s.Tahun_Ajaran || '2026/2027') === TAHUN_AKTIF);
+    }
+
+    function getNilaiTahunIni() {
+      return (APP_DATA.nilai || []).filter(n => String(n.Tahun_Ajaran || '2026/2027') === TAHUN_AKTIF);
+    }
 
     function setPrintOrientation(orientation = 'portrait') {
       const styleTag = document.getElementById('dynamic-page-style');
@@ -598,7 +698,7 @@
     }
 
     async function loadAllData() {
-      setLoading(true, 'Mengambil data dari server...');
+      setLoading(true, `Memuat data Tahun Ajaran ${TAHUN_AKTIF}...`);
       try {
         const res = await fetch(GAS_URL);
         const json = await res.json();
@@ -609,7 +709,7 @@
           renderDropdownSiswa();
           renderMatrixNilai();
           renderLeger();
-          showToast('Data berhasil disinkronkan!');
+          showToast(`Data Tahun Ajaran ${TAHUN_AKTIF} siap!`);
         } else {
           showToast('Gagal memuat data: ' + json.message, 'error');
         }
@@ -643,7 +743,10 @@
       document.getElementById('set-nomor-skl').value = p.nomor_skl || '';
       document.getElementById('set-nomor-rekap').value = p.nomor_rekap || '';
 
-      if (p.sekolah) document.getElementById('sidebar-school-name').textContent = p.sekolah;
+      if (p.sekolah) {
+        document.getElementById('sidebar-school-name').textContent = p.sekolah;
+        document.getElementById('login-school-title').textContent = p.sekolah;
+      }
       setLogoPreview('logo_yayasan', p.logo_yayasan || '');
       setLogoPreview('logo_sekolah', p.logo_sekolah || '');
     }
@@ -721,11 +824,12 @@
 
     // --- SISWA & MAPEL ---
     function renderSiswaDanMapel() {
+      const siswaList = getSiswaTahunIni();
       const tbodySiswa = document.getElementById('tbody-siswa');
-      if (!APP_DATA.siswa || APP_DATA.siswa.length === 0) {
-        tbodySiswa.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-slate-400">Belum ada data siswa. Klik "Tambah Siswa".</td></tr>';
+      if (siswaList.length === 0) {
+        tbodySiswa.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">Belum ada data siswa pada Tahun Ajaran ${TAHUN_AKTIF}. Klik "Tambah Siswa".</td></tr>`;
       } else {
-        tbodySiswa.innerHTML = APP_DATA.siswa.map((s, i) => `
+        tbodySiswa.innerHTML = siswaList.map((s, i) => `
           <tr class="hover:bg-slate-50">
             <td class="p-3">${i + 1}</td>
             <td class="p-3 font-mono">${s.NISN} / ${s.NIS}</td>
@@ -767,8 +871,9 @@
     }
 
     function renderDropdownSiswa() {
+      const siswaList = getSiswaTahunIni();
       const optionsSiswa = '<option value="">-- Pilih Nama Siswa --</option>' +
-        (APP_DATA.siswa || []).map(s => `<option value="${s.NISN}">${s.Nama_Lengkap} (NISN: ${s.NISN})</option>`).join('');
+        siswaList.map(s => `<option value="${s.NISN}">${s.Nama_Lengkap} (NISN: ${s.NISN})</option>`).join('');
       const selCetak = document.getElementById('select-siswa-cetak');
       if (selCetak) selCetak.innerHTML = optionsSiswa;
 
@@ -784,7 +889,7 @@
     }
 
     function openModalSiswa(isEdit = false) {
-      document.getElementById('modal-siswa-title').textContent = isEdit ? 'Edit Data Siswa' : 'Tambah Data Siswa';
+      document.getElementById('modal-siswa-title').textContent = isEdit ? `Edit Data Siswa (${TAHUN_AKTIF})` : `Tambah Data Siswa (${TAHUN_AKTIF})`;
       document.getElementById('inp-nisn').readOnly = isEdit;
       if (!isEdit) {
         ['inp-nisn','inp-nis','inp-nama','inp-tempat','inp-tgllahir','inp-ortu','inp-nopes'].forEach(id => document.getElementById(id).value = '');
@@ -798,7 +903,7 @@
       document.getElementById('modal-siswa').classList.remove('flex');
     }
     function editSiswa(nisn) {
-      const s = APP_DATA.siswa.find(item => String(item.NISN) === String(nisn));
+      const s = getSiswaTahunIni().find(item => String(item.NISN) === String(nisn));
       if (!s) return;
       openModalSiswa(true);
       document.getElementById('inp-nisn').value = s.NISN;
@@ -820,7 +925,8 @@
         Tanggal_Lahir: document.getElementById('inp-tgllahir').value.trim(),
         Nama_Ortu: document.getElementById('inp-ortu').value.trim(),
         No_Peserta_Ujian: document.getElementById('inp-nopes').value.trim(),
-        Status_Lulus: document.getElementById('inp-status').value
+        Status_Lulus: document.getElementById('inp-status').value,
+        Tahun_Ajaran: TAHUN_AKTIF
       };
       setLoading(true, 'Menyimpan data siswa...');
       try {
@@ -831,10 +937,10 @@
       finally { setLoading(false); }
     }
     async function hapusSiswa(nisn) {
-      if (!confirm('Hapus data siswa dengan NISN ' + nisn + '?')) return;
+      if (!confirm(`Hapus data siswa dengan NISN ${nisn} pada tahun ajaran ${TAHUN_AKTIF}?`)) return;
       setLoading(true, 'Menghapus data siswa...');
       try {
-        const json = await postToGAS({ action: 'deleteSiswa', nisn });
+        const json = await postToGAS({ action: 'deleteSiswa', nisn, tahun: TAHUN_AKTIF });
         if (json.status === 'success') { await loadAllData(); showToast(json.message); }
         else showToast(json.message, 'error');
       } catch (err) { showToast('Gagal menghapus siswa: ' + err.message, 'error'); }
@@ -915,12 +1021,12 @@
     function renderMatrixNilai() {
       const thead = document.getElementById('thead-matrix-nilai');
       const tbody = document.getElementById('tbody-matrix-nilai');
-      const siswaList = APP_DATA.siswa || [];
+      const siswaList = getSiswaTahunIni();
       const sortedMapel = [...(APP_DATA.mapel || [])].sort((a, b) => Number(a.Urutan) - Number(b.Urutan));
 
       if (siswaList.length === 0 || sortedMapel.length === 0) {
         thead.innerHTML = '<tr><th class="p-3">Informasi</th></tr>';
-        tbody.innerHTML = '<tr><td class="p-6 text-center text-slate-400">Harap isi Data Siswa dan Mata Pelajaran terlebih dahulu pada menu "Data Siswa & Mapel".</td></tr>';
+        tbody.innerHTML = `<tr><td class="p-6 text-center text-slate-400">Harap isi Data Siswa (Tahun Ajaran ${TAHUN_AKTIF}) dan Mata Pelajaran terlebih dahulu pada menu "Data Siswa & Mapel".</td></tr>`;
         return;
       }
 
@@ -939,7 +1045,7 @@
       `;
 
       const nilaiMap = {};
-      (APP_DATA.nilai || []).forEach(n => {
+      getNilaiTahunIni().forEach(n => {
         nilaiMap[String(n.NISN) + '_' + String(n.Kode_Mapel)] = n;
       });
 
@@ -966,7 +1072,7 @@
     }
 
     function downloadTemplateExcel() {
-      const siswaList = APP_DATA.siswa || [];
+      const siswaList = getSiswaTahunIni();
       const sortedMapel = [...(APP_DATA.mapel || [])].sort((a, b) => Number(a.Urutan) - Number(b.Urutan));
 
       if (siswaList.length === 0) {
@@ -975,7 +1081,7 @@
       }
 
       const nilaiMap = {};
-      (APP_DATA.nilai || []).forEach(n => {
+      getNilaiTahunIni().forEach(n => {
         nilaiMap[String(n.NISN) + '_' + String(n.Kode_Mapel)] = n;
       });
 
@@ -995,7 +1101,7 @@
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, KOMPONEN_AKTIF);
-      XLSX.writeFile(wb, `Template_${KOMPONEN_AKTIF}.xlsx`);
+      XLSX.writeFile(wb, `Template_${KOMPONEN_AKTIF}_${TAHUN_AKTIF.replace('/', '-')}.xlsx`);
     }
 
     function importDariExcel(event) {
@@ -1048,11 +1154,12 @@
         });
       });
 
-      setLoading(true, `Menyimpan ${LABEL_KOMPONEN[KOMPONEN_AKTIF]}...`);
+      setLoading(true, `Menyimpan ${LABEL_KOMPONEN[KOMPONEN_AKTIF]} (${TAHUN_AKTIF})...`);
       try {
         const json = await postToGAS({
           action: 'saveNilaiBatchKomponen',
           komponen: KOMPONEN_AKTIF,
+          tahun: TAHUN_AKTIF,
           updates
         });
         if (json.status === 'success') {
@@ -1105,7 +1212,7 @@
 
     function getRekapNilaiSiswa(nisn) {
       const sortedMapel = [...(APP_DATA.mapel || [])].sort((a, b) => Number(a.Urutan) - Number(b.Urutan));
-      const nilaiSiswa = (APP_DATA.nilai || []).filter(n => String(n.NISN) === String(nisn));
+      const nilaiSiswa = getNilaiTahunIni().filter(n => String(n.NISN) === String(nisn));
 
       return sortedMapel.map((m, idx) => {
         const rec = nilaiSiswa.find(n => String(n.Kode_Mapel) === String(m.Kode_Mapel)) || {};
@@ -1143,7 +1250,7 @@
             <td style="width: 70px; text-align: left; vertical-align: middle;">${logoKiri}</td>
             <td style="text-align: center; vertical-align: middle; line-height: 1.2;">
               <div style="font-size: ${compact ? '11.5pt' : '13pt'}; font-weight: bold; text-transform: uppercase;">${p.yayasan || 'NAMA YAYASAN'}</div>
-              <div style="font-size: ${compact ? '13.5pt' : '15pt'}; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px;">${p.sekolah || 'NAMA SEKOLAH'}</div>
+              <div style="font-size: ${compact ? '13.5pt' : '15pt'}; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px;">${p.sekolah || 'SMP PANGERAN DIPONEGORO KARANGGAYAM'}</div>
               <div style="font-size: ${compact ? '8.5pt' : '9.5pt'}; margin-top: 2px;">${p.alamat || 'Alamat Sekolah'}</div>
               <div style="font-size: ${compact ? '8pt' : '9pt'};">Email: ${p.email || '-'}</div>
             </td>
@@ -1189,30 +1296,35 @@
     function renderLeger() {
       const mode = document.getElementById('select-mode-leger').value;
       const wrapper = document.getElementById('leger-preview-wrapper');
-      const siswaList = APP_DATA.siswa || [];
+      const siswaList = getSiswaTahunIni();
       const sortedMapel = [...(APP_DATA.mapel || [])].sort((a, b) => Number(a.Urutan) - Number(b.Urutan));
+      const namaSekolah = (APP_DATA.pengaturan && APP_DATA.pengaturan.sekolah) ? APP_DATA.pengaturan.sekolah.toUpperCase() : 'SMP PANGERAN DIPONEGORO KARANGGAYAM';
 
       if (siswaList.length === 0 || sortedMapel.length === 0) {
-        wrapper.innerHTML = `<div class="py-20 text-center text-slate-400 text-sm" style="font-family: 'Inter', sans-serif;">Belum ada data siswa atau mata pelajaran.</div>`;
+        wrapper.innerHTML = `<div class="py-20 text-center text-slate-400 text-sm" style="font-family: 'Inter', sans-serif;">Belum ada data siswa pada Tahun Ajaran ${TAHUN_AKTIF}.</div>`;
         return;
       }
 
       const nilaiMap = {};
-      (APP_DATA.nilai || []).forEach(n => {
+      getNilaiTahunIni().forEach(n => {
         nilaiMap[String(n.NISN) + '_' + String(n.Kode_Mapel)] = n;
       });
 
       let html = buildKopSuratHTML(true);
 
-      // MODE 1: LEGER PER MATA PELAJARAN (SEMUA ANAK + RINCIAN BOBOT)
+      // MODE 1: LEGER PER MATA PELAJARAN
       if (mode === 'per_mapel') {
         const kodeMapel = document.getElementById('select-mapel-leger').value || sortedMapel[0].Kode_Mapel;
         const mapelObj = sortedMapel.find(m => m.Kode_Mapel === kodeMapel) || sortedMapel[0];
 
         html += `
           <div style="text-align: center; margin-bottom: 10px;">
-            <div style="font-size: 11.5pt; font-weight: bold; text-decoration: underline;">LEGER PENGOLAHAN NILAI KELULUSAN PER MATA PELAJARAN</div>
-            <div style="font-size: 10pt; font-weight: bold; margin-top: 2px;">Mata Pelajaran: ${mapelObj.Nama_Mapel} (${mapelObj.Kode_Mapel}) — Tahun Ajaran 2026/2027</div>
+            <div style="font-size: 11.5pt; font-weight: bold; text-decoration: underline;">
+              FORMAT PENGELOLAAN NILAI UNTUK KELULUSAN PESERTA DIDIK ${namaSekolah} TAHUN ${TAHUN_AKTIF}
+            </div>
+            <div style="font-size: 10pt; font-weight: bold; margin-top: 3px;">
+              Mata Pelajaran: ${mapelObj.Nama_Mapel} (${mapelObj.Kode_Mapel})
+            </div>
           </div>
 
           <table style="width: 100%; border-collapse: collapse; font-size: 8pt;">
@@ -1271,12 +1383,14 @@
         `;
       }
 
-      // MODE 2: LEGER TOTAL NILAI PER ANAK (SEMUA MAPEL + JUMLAH + RATA-RATA)
+      // MODE 2: LEGER TOTAL NILAI PER ANAK
       else {
         html += `
           <div style="text-align: center; margin-bottom: 10px;">
-            <div style="font-size: 11.5pt; font-weight: bold; text-decoration: underline;">LEGER REKAPITULASI TOTAL NILAI AKHIR PESERTA DIDIK</div>
-            <div style="font-size: 9.5pt; margin-top: 2px;">Tahun Ajaran 2026/2027 (Bobot: 60% Rapor Sem 1–6 + 25% Ujian Praktek + 15% Ujian Sekolah)</div>
+            <div style="font-size: 11.5pt; font-weight: bold; text-decoration: underline;">
+              LEGER REKAPITULASI TOTAL NILAI AKHIR PESERTA DIDIK ${namaSekolah} TAHUN ${TAHUN_AKTIF}
+            </div>
+            <div style="font-size: 9.5pt; margin-top: 2px;">Bobot Penilaian: 60% Rapor Sem 1–6 + 25% Ujian Praktek + 15% Ujian Sekolah</div>
           </div>
 
           <table style="width: 100%; border-collapse: collapse; font-size: 8pt;">
@@ -1335,16 +1449,17 @@
 
     function exportLegerExcel() {
       const mode = document.getElementById('select-mode-leger').value;
-      const siswaList = APP_DATA.siswa || [];
+      const siswaList = getSiswaTahunIni();
       const sortedMapel = [...(APP_DATA.mapel || [])].sort((a, b) => Number(a.Urutan) - Number(b.Urutan));
       if (siswaList.length === 0) return;
 
       const nilaiMap = {};
-      (APP_DATA.nilai || []).forEach(n => {
+      getNilaiTahunIni().forEach(n => {
         nilaiMap[String(n.NISN) + '_' + String(n.Kode_Mapel)] = n;
       });
 
       const wb = XLSX.utils.book_new();
+      const tahunFile = TAHUN_AKTIF.replace('/', '-');
 
       if (mode === 'per_mapel') {
         const kodeMapel = document.getElementById('select-mapel-leger').value || sortedMapel[0].Kode_Mapel;
@@ -1369,7 +1484,7 @@
         });
         const ws = XLSX.utils.json_to_sheet(rows);
         XLSX.utils.book_append_sheet(wb, ws, `Leger_${kodeMapel}`);
-        XLSX.writeFile(wb, `Leger_Mapel_${kodeMapel}.xlsx`);
+        XLSX.writeFile(wb, `Leger_${kodeMapel}_${tahunFile}.xlsx`);
       } else {
         const rows = siswaList.map((s, i) => {
           const rekap = getRekapNilaiSiswa(s.NISN);
@@ -1386,7 +1501,7 @@
         });
         const ws = XLSX.utils.json_to_sheet(rows);
         XLSX.utils.book_append_sheet(wb, ws, 'Leger_Total_Siswa');
-        XLSX.writeFile(wb, 'Leger_Total_Nilai_Siswa.xlsx');
+        XLSX.writeFile(wb, `Leger_Total_Siswa_${tahunFile}.xlsx`);
       }
     }
 
@@ -1408,7 +1523,7 @@
         return;
       }
 
-      const siswa = APP_DATA.siswa.find(s => String(s.NISN) === String(nisn));
+      const siswa = getSiswaTahunIni().find(s => String(s.NISN) === String(nisn));
       if (!siswa) return;
 
       btnPrint.disabled = false;
@@ -1447,7 +1562,7 @@
           </table>
 
           <p style="font-size: 10.5pt; text-align: justify; line-height: 1.4; margin-bottom: 6px;">
-            Berdasarkan kriteria kelulusan peserta didik yang telah ditetapkan oleh satuan pendidikan pada Tahun Ajaran 2026/2027, yang bersangkutan dinyatakan:
+            Berdasarkan kriteria kelulusan peserta didik yang telah ditetapkan oleh satuan pendidikan pada Tahun Ajaran ${TAHUN_AKTIF}, yang bersangkutan dinyatakan:
           </p>
 
           <div style="text-align: center; font-size: 13pt; font-weight: bold; letter-spacing: 2px; border: 1.5px solid #000; padding: 5px; margin: 8px auto; width: 220px;">
@@ -1490,12 +1605,12 @@
         html += buildTandaTanganHTML(true);
       }
 
-      // 2. TRANSKRIP NILAI AKHIR (HANYA MENAMPILKAN NILAI AKHIR)
+      // 2. TRANSKRIP NILAI AKHIR (HANYA NILAI AKHIR)
       else if (jenis === 'transkrip') {
         html += `
           <div style="text-align: center; margin-bottom: 14px;">
             <div style="font-size: 12.5pt; font-weight: bold; text-decoration: underline;">TRANSKRIP NILAI AKHIR</div>
-            <div style="font-size: 10pt;">Tahun Ajaran 2026/2027</div>
+            <div style="font-size: 10pt;">Tahun Ajaran ${TAHUN_AKTIF}</div>
           </div>
 
           <table style="width: 100%; font-size: 10.5pt; line-height: 1.4; margin-bottom: 12px; margin-left: 10px;">
