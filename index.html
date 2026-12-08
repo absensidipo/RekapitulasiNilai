@@ -1,0 +1,265 @@
+/**
+ * BACKEND SISTEM REKAP NILAI & CETAK DOKUMEN KELULUSAN (SKL, TRANSKRIP, RAPOR SEM 1-5)
+ * Didesain untuk GitHub Pages Frontend + Google Sheets Database
+ */
+
+const SHEET_NAMES = {
+  PENGATURAN: 'Pengaturan',
+  SISWA: 'DataSiswa',
+  MAPEL: 'DataMapel',
+  NILAI: 'DataNilai'
+};
+
+// Inisialisasi struktur sheet otomatis jika belum ada
+function setupDatabase() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  
+  // 1. Sheet Pengaturan
+  let sheetSet = ss.getSheetByName(SHEET_NAMES.PENGATURAN);
+  if (!sheetSet) {
+    sheetSet = ss.insertSheet(SHEET_NAMES.PENGATURAN);
+    sheetSet.appendRow(['Key', 'Value']);
+    const defaultSettings = [
+      ['yayasan', 'YAYASAN NURUL HUDA'],
+      ['logo_yayasan', ''],
+      ['sekolah', 'SMP PANGERAN DIPONEGORO'],
+      ['logo_sekolah', ''],
+      ['alamat', 'Jl. Kebumen-Banjarnegara KM 25, Giritirto, Karanggayam, Kebumen'],
+      ['email', 'info@smppangerandiponegoro.sch.id'],
+      ['kepala_sekolah', 'Septika Wahyuni, S.Pd.'],
+      ['nip_kepsek', '-'],
+      ['tempat_surat', 'Karanggayam'],
+      ['tanggal_surat', '2 Juni 2027'],
+      ['nomor_skl', '421.3 / 045 / SMP.PD / VI / 2027'],
+      ['nomor_rekap', '421.3 / 046 / SMP.PD / V / 2027']
+    ];
+    sheetSet.getRange(2, 1, defaultSettings.length, 2).setValues(defaultSettings);
+  }
+
+  // 2. Sheet Data Siswa
+  let sheetSiswa = ss.getSheetByName(SHEET_NAMES.SISWA);
+  if (!sheetSiswa) {
+    sheetSiswa = ss.insertSheet(SHEET_NAMES.SISWA);
+    sheetSiswa.appendRow([
+      'NISN', 'NIS', 'Nama_Lengkap', 'Tempat_Lahir', 'Tanggal_Lahir', 
+      'Nama_Ortu', 'No_Peserta_Ujian', 'Status_Lulus'
+    ]);
+  }
+
+  // 3. Sheet Data Mapel
+  let sheetMapel = ss.getSheetByName(SHEET_NAMES.MAPEL);
+  if (!sheetMapel) {
+    sheetMapel = ss.insertSheet(SHEET_NAMES.MAPEL);
+    sheetMapel.appendRow(['Kode_Mapel', 'Nama_Mapel', 'Kelompok', 'Urutan']);
+    const defaultMapel = [
+      ['PAI', 'Pendidikan Agama dan Budi Pekerti', 'A', 1],
+      ['PPKN', 'Pendidikan Pancasila', 'A', 2],
+      ['BIND', 'Bahasa Indonesia', 'A', 3],
+      ['MTK', 'Matematika', 'A', 4],
+      ['IPA', 'Ilmu Pengetahuan Alam (IPA)', 'A', 5],
+      ['IPS', 'Ilmu Pengetahuan Sosial (IPS)', 'A', 6],
+      ['BING', 'Bahasa Inggris', 'A', 7],
+      ['SBK', 'Seni Budaya', 'B', 8],
+      ['PJOK', 'Pendidikan Jasmani, Olahraga, dan Kesehatan', 'B', 9],
+      ['INF', 'Informatika', 'B', 10],
+      ['BJAWA', 'Bahasa Jawa (Muatan Lokal)', 'B', 11]
+    ];
+    sheetMapel.getRange(2, 1, defaultMapel.length, 4).setValues(defaultMapel);
+  }
+
+  // 4. Sheet Data Nilai (Sem 1 s.d 6 + Nilai Ujian Sekolah)
+  let sheetNilai = ss.getSheetByName(SHEET_NAMES.NILAI);
+  if (!sheetNilai) {
+    sheetNilai = ss.insertSheet(SHEET_NAMES.NILAI);
+    sheetNilai.appendRow([
+      'ID_Nilai', 'NISN', 'Kode_Mapel', 
+      'Sem1', 'Sem2', 'Sem3', 'Sem4', 'Sem5', 'Sem6', 'Nilai_Ujian'
+    ]);
+  }
+}
+
+// Endpoint GET: Mengambil seluruh data ke Frontend GitHub
+function doGet(e) {
+  setupDatabase();
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  
+  const data = {
+    status: 'success',
+    pengaturan: getSettingsObject(ss.getSheetByName(SHEET_NAMES.PENGATURAN)),
+    siswa: sheetToObjects(ss.getSheetByName(SHEET_NAMES.SISWA)),
+    mapel: sheetToObjects(ss.getSheetByName(SHEET_NAMES.MAPEL)),
+    nilai: sheetToObjects(ss.getSheetByName(SHEET_NAMES.NILAI))
+  };
+
+  return ContentService.createTextOutput(JSON.stringify(data))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+// Endpoint POST: Menyimpan / Mengubah / Menghapus Data
+function doPost(e) {
+  setupDatabase();
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  
+  try {
+    const payload = JSON.parse(e.postData.contents);
+    const action = payload.action;
+
+    if (action === 'savePengaturan') {
+      const sheet = ss.getSheetByName(SHEET_NAMES.PENGATURAN);
+      const settings = payload.data;
+      const rows = sheet.getDataRange().getValues();
+      const keyMap = {};
+      for (let i = 1; i < rows.length; i++) {
+        keyMap[rows[i][0]] = i + 1;
+      }
+
+      Object.keys(settings).forEach(key => {
+        if (keyMap[key]) {
+          sheet.getRange(keyMap[key], 2).setValue(settings[key]);
+        } else {
+          sheet.appendRow([key, settings[key]]);
+        }
+      });
+      return responseJSON({ status: 'success', message: 'Pengaturan sekolah berhasil disimpan!' });
+    }
+
+    if (action === 'saveSiswa') {
+      const sheet = ss.getSheetByName(SHEET_NAMES.SISWA);
+      const s = payload.data;
+      const rows = sheet.getDataRange().getValues();
+      let rowIndex = -1;
+
+      for (let i = 1; i < rows.length; i++) {
+        if (String(rows[i][0]) === String(s.NISN)) {
+          rowIndex = i + 1;
+          break;
+        }
+      }
+
+      const rowData = [
+        String(s.NISN), String(s.NIS), s.Nama_Lengkap, s.Tempat_Lahir, 
+        s.Tanggal_Lahir, s.Nama_Ortu, s.No_Peserta_Ujian, s.Status_Lulus || 'LULUS'
+      ];
+
+      if (rowIndex > 0) {
+        sheet.getRange(rowIndex, 1, 1, rowData.length).setValues([rowData]);
+      } else {
+        sheet.appendRow(rowData);
+      }
+      return responseJSON({ status: 'success', message: 'Data siswa berhasil disimpan!' });
+    }
+
+    if (action === 'deleteSiswa') {
+      const sheet = ss.getSheetByName(SHEET_NAMES.SISWA);
+      const nisn = String(payload.nisn);
+      const rows = sheet.getDataRange().getValues();
+      for (let i = rows.length - 1; i >= 1; i--) {
+        if (String(rows[i][0]) === nisn) {
+          sheet.deleteRow(i + 1);
+        }
+      }
+      return responseJSON({ status: 'success', message: 'Data siswa berhasil dihapus!' });
+    }
+
+    if (action === 'saveMapel') {
+      const sheet = ss.getSheetByName(SHEET_NAMES.MAPEL);
+      const m = payload.data;
+      const rows = sheet.getDataRange().getValues();
+      let rowIndex = -1;
+
+      for (let i = 1; i < rows.length; i++) {
+        if (String(rows[i][0]) === String(m.Kode_Mapel)) {
+          rowIndex = i + 1;
+          break;
+        }
+      }
+
+      const rowData = [m.Kode_Mapel, m.Nama_Mapel, m.Kelompok || 'A', Number(m.Urutan) || 99];
+      if (rowIndex > 0) {
+        sheet.getRange(rowIndex, 1, 1, 4).setValues([rowData]);
+      } else {
+        sheet.appendRow(rowData);
+      }
+      return responseJSON({ status: 'success', message: 'Mata pelajaran berhasil disimpan!' });
+    }
+
+    if (action === 'deleteMapel') {
+      const sheet = ss.getSheetByName(SHEET_NAMES.MAPEL);
+      const kode = String(payload.kode);
+      const rows = sheet.getDataRange().getValues();
+      for (let i = rows.length - 1; i >= 1; i--) {
+        if (String(rows[i][0]) === kode) {
+          sheet.deleteRow(i + 1);
+        }
+      }
+      return responseJSON({ status: 'success', message: 'Mata pelajaran dihapus!' });
+    }
+
+    if (action === 'saveNilaiSiswa') {
+      const sheet = ss.getSheetByName(SHEET_NAMES.NILAI);
+      const nisn = String(payload.nisn);
+      const listNilai = payload.nilaiList; // Array objek nilai per mapel
+      const rows = sheet.getDataRange().getValues();
+      
+      // Pemetaan ID_Nilai (NISN_KodeMapel) ke nomor baris
+      const idMap = {};
+      for (let i = 1; i < rows.length; i++) {
+        idMap[String(rows[i][0])] = i + 1;
+      }
+
+      listNilai.forEach(item => {
+        const idNilai = nisn + '_' + item.Kode_Mapel;
+        const rowData = [
+          idNilai, nisn, item.Kode_Mapel,
+          item.Sem1 || '', item.Sem2 || '', item.Sem3 || '', 
+          item.Sem4 || '', item.Sem5 || '', item.Sem6 || '', 
+          item.Nilai_Ujian || ''
+        ];
+
+        if (idMap[idNilai]) {
+          sheet.getRange(idMap[idNilai], 1, 1, 10).setValues([rowData]);
+        } else {
+          sheet.appendRow(rowData);
+        }
+      });
+
+      return responseJSON({ status: 'success', message: 'Nilai siswa berhasil disimpan!' });
+    }
+
+    return responseJSON({ status: 'error', message: 'Aksi tidak dikenali.' });
+
+  } catch (err) {
+    return responseJSON({ status: 'error', message: err.toString() });
+  }
+}
+
+// Helper: Mengubah sheet pengaturan menjadi objek key-value
+function getSettingsObject(sheet) {
+  const rows = sheet.getDataRange().getValues();
+  const obj = {};
+  for (let i = 1; i < rows.length; i++) {
+    obj[rows[i][0]] = rows[i][1];
+  }
+  return obj;
+}
+
+// Helper: Mengubah sheet tabel menjadi array of objects
+function sheetToObjects(sheet) {
+  const rows = sheet.getDataRange().getValues();
+  if (rows.length <= 1) return [];
+  const headers = rows[0];
+  const result = [];
+  for (let i = 1; i < rows.length; i++) {
+    const obj = {};
+    headers.forEach((h, idx) => {
+      obj[h] = rows[i][idx];
+    });
+    result.push(obj);
+  }
+  return result;
+}
+
+function responseJSON(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
