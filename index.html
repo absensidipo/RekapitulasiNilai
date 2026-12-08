@@ -466,7 +466,6 @@
   <div id="print-area" class="hidden"></div>
 
   <script>
-    // GANTI DENGAN URL WEB APP ASLI DARI APPS SCRIPT (YANG BERAWALAN https://script.google.com/macros/s/.../exec)
     const GAS_URL = 'https://script.google.com/macros/s/AKfycby1RC6tu9G-Zo4KeceQB5Lx1ZtA5DCLIV0o2E3Xz-6tznrPpTZ5hONZVSCuPPrp_TyE/exec';
 
     let APP_DATA = {
@@ -478,10 +477,10 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
-      if (GAS_URL && !GAS_URL.includes('https://script.google.com/macros/s/AKfycby1RC6tu9G-Zo4KeceQB5Lx1ZtA5DCLIV0o2E3Xz-6tznrPpTZ5hONZVSCuPPrp_TyE/exec') && !GAS_URL.includes('googleusercontent.com')) {
+      if (GAS_URL && !GAS_URL.includes('PASTE_URL') && !GAS_URL.includes('googleusercontent.com')) {
         loadAllData();
       } else {
-        showToast('Periksa GAS_URL: https://script.google.com/macros/s/AKfycby1RC6tu9G-Zo4KeceQB5Lx1ZtA5DCLIV0o2E3Xz-6tznrPpTZ5hONZVSCuPPrp_TyE/exec', 'warning');
+        showToast('Periksa GAS_URL: harus memakai link https://script.google.com/macros/s/.../exec', 'warning');
       }
     });
 
