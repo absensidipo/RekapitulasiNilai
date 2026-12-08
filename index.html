@@ -466,8 +466,8 @@
   <div id="print-area" class="hidden"></div>
 
   <script>
-    // GANTI DENGAN URL WEB APP APPS SCRIPT ANDA
-    const GAS_URL = 'https://script.googleusercontent.com/macros/echo?user_content_key=AYwcFuoSpc2Sh2gnr2qX_9BoWS7aDSXs1ndRZSiErlA93GbEp8WbzMfvX-ys9M1pUjtfy3uT_5qSq9nAev5YceS-ODr-2MsWVz2FIMcG1uY8-L5z2BHIWmsYcqZTU_qTbVgsB-gAkzClfT4n2g8BP4NdYtjJiJgbpjPszeFB9AnFluBD3XhTkrgS1trREdM--wg6Tu7rS1x-AtoLlAwN48bCzpijwwpRFlgsSQihW1hyqpVBFubfAG7tXprfAAIe_x77PY3B-DTsuzHyoX-SKkUNHspx7pLpmQ&lib=Mn5R0x3YpSKXRTtSUK0yTlDSBhMiHLMTX';
+    // GANTI DENGAN URL WEB APP ASLI DARI APPS SCRIPT (YANG BERAWALAN https://script.google.com/macros/s/.../exec)
+    const GAS_URL = 'PASTE_URL_EXEC_APPS_SCRIPT_ANDA_DI_SINI';
 
     let APP_DATA = {
       pengaturan: {},
@@ -478,10 +478,10 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
-      if (GAS_URL && !GAS_URL.includes('PASTE_URL')) {
+      if (https://script.googleusercontent.com/macros/echo?user_content_key=AYwcFuoSpc2Sh2gnr2qX_9BoWS7aDSXs1ndRZSiErlA93GbEp8WbzMfvX-ys9M1pUjtfy3uT_5qSq9nAev5YceS-ODr-2MsWVz2FIMcG1uY8-L5z2BHIWmsYcqZTU_qTbVgsB-gAkzClfT4n2g8BP4NdYtjJiJgbpjPszeFB9AnFluBD3XhTkrgS1trREdM--wg6Tu7rS1x-AtoLlAwN48bCzpijwwpRFlgsSQihW1hyqpVBFubfAG7tXprfAAIe_x77PY3B-DTsuzHyoX-SKkUNHspx7pLpmQ&lib=Mn5R0x3YpSKXRTtSUK0yTlDSBhMiHLMTX')) {
         loadAllData();
       } else {
-        showToast('Silakan tempel URL Google Apps Script pada variabel GAS_URL.', 'warning');
+        showToast('https://script.googleusercontent.com/macros/echo?user_content_key=AYwcFuoSpc2Sh2gnr2qX_9BoWS7aDSXs1ndRZSiErlA93GbEp8WbzMfvX-ys9M1pUjtfy3uT_5qSq9nAev5YceS-ODr-2MsWVz2FIMcG1uY8-L5z2BHIWmsYcqZTU_qTbVgsB-gAkzClfT4n2g8BP4NdYtjJiJgbpjPszeFB9AnFluBD3XhTkrgS1trREdM--wg6Tu7rS1x-AtoLlAwN48bCzpijwwpRFlgsSQihW1hyqpVBFubfAG7tXprfAAIe_x77PY3B-DTsuzHyoX-SKkUNHspx7pLpmQ&lib=Mn5R0x3YpSKXRTtSUK0yTlDSBhMiHLMTX');
       }
     });
 
@@ -535,7 +535,7 @@
         setLoading(false);
       }
     }
-    // ---> TEMPELKAN FUNGSI BARU DI SINI <---
+
     async function postToGAS(payload) {
       const res = await fetch(GAS_URL, {
         method: 'POST',
@@ -546,6 +546,7 @@
       });
       return await res.json();
     }
+
     function renderPengaturanForm() {
       const p = APP_DATA.pengaturan || {};
       document.getElementById('set-yayasan').value = p.yayasan || '';
@@ -802,26 +803,6 @@
       }
     }
 
-    async function hapusSiswa(nisn) {
-      if (!confirm('Hapus data siswa dengan NISN ' + nisn + '?')) return;
-      setLoading(true, 'Menghapus data siswa...');
-      try {
-        const res = await fetch(GAS_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'deleteSiswa', nisn })
-        });
-        const json = await res.json();
-        if (json.status === 'success') {
-          await loadAllData();
-          showToast(json.message);
-        }
-      } catch (err) {
-        showToast('Gagal menghapus siswa.', 'error');
-      } finally {
-        setLoading(false);
-      }
-    }
-
     function openModalMapel(isEdit = false) {
       document.getElementById('inp-kode-mapel').readOnly = isEdit;
       if (!isEdit) {
@@ -888,26 +869,6 @@
         }
       } catch (err) {
         showToast('Gagal menghapus mapel: ' + err.message, 'error');
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    async function hapusMapel(kode) {
-      if (!confirm('Hapus mata pelajaran ' + kode + '?')) return;
-      setLoading(true, 'Menghapus mapel...');
-      try {
-        const res = await fetch(GAS_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'deleteMapel', kode })
-        });
-        const json = await res.json();
-        if (json.status === 'success') {
-          await loadAllData();
-          showToast(json.message);
-        }
-      } catch (err) {
-        showToast('Gagal menghapus mapel.', 'error');
       } finally {
         setLoading(false);
       }
@@ -1379,5 +1340,3 @@
       printArea.classList.add('hidden');
     }
   </script>
-</body>
-</html>
