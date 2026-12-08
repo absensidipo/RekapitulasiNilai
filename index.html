@@ -535,7 +535,17 @@
         setLoading(false);
       }
     }
-
+    // ---> TEMPELKAN FUNGSI BARU DI SINI <---
+    async function postToGAS(payload) {
+      const res = await fetch(GAS_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8'
+        },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
     function renderPengaturanForm() {
       const p = APP_DATA.pengaturan || {};
       document.getElementById('set-yayasan').value = p.yayasan || '';
@@ -635,11 +645,7 @@
 
       setLoading(true, 'Menyimpan pengaturan sekolah...');
       try {
-        const res = await fetch(GAS_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'savePengaturan', data: data })
-        });
-        const json = await res.json();
+        const json = await postToGAS({ action: 'savePengaturan', data: data });
         if (json.status === 'success') {
           APP_DATA.pengaturan = data;
           document.getElementById('sidebar-school-name').textContent = data.sekolah;
@@ -648,7 +654,7 @@
           showToast(json.message, 'error');
         }
       } catch (err) {
-        showToast('Gagal menyimpan pengaturan.', 'error');
+        showToast('Gagal menyimpan pengaturan: ' + err.message, 'error');
       } finally {
         setLoading(false);
       }
@@ -763,11 +769,7 @@
 
       setLoading(true, 'Menyimpan data siswa...');
       try {
-        const res = await fetch(GAS_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'saveSiswa', data })
-        });
-        const json = await res.json();
+        const json = await postToGAS({ action: 'saveSiswa', data });
         if (json.status === 'success') {
           closeModalSiswa();
           await loadAllData();
@@ -776,7 +778,25 @@
           showToast(json.message, 'error');
         }
       } catch (err) {
-        showToast('Gagal menyimpan siswa.', 'error');
+        showToast('Gagal menyimpan siswa: ' + err.message, 'error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function hapusSiswa(nisn) {
+      if (!confirm('Hapus data siswa dengan NISN ' + nisn + '?')) return;
+      setLoading(true, 'Menghapus data siswa...');
+      try {
+        const json = await postToGAS({ action: 'deleteSiswa', nisn });
+        if (json.status === 'success') {
+          await loadAllData();
+          showToast(json.message);
+        } else {
+          showToast(json.message, 'error');
+        }
+      } catch (err) {
+        showToast('Gagal menghapus siswa: ' + err.message, 'error');
       } finally {
         setLoading(false);
       }
@@ -840,18 +860,34 @@
 
       setLoading(true, 'Menyimpan mata pelajaran...');
       try {
-        const res = await fetch(GAS_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'saveMapel', data })
-        });
-        const json = await res.json();
+        const json = await postToGAS({ action: 'saveMapel', data });
         if (json.status === 'success') {
           closeModalMapel();
           await loadAllData();
           showToast(json.message);
+        } else {
+          showToast(json.message, 'error');
         }
       } catch (err) {
-        showToast('Gagal menyimpan mapel.', 'error');
+        showToast('Gagal menyimpan mapel: ' + err.message, 'error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function hapusMapel(kode) {
+      if (!confirm('Hapus mata pelajaran ' + kode + '?')) return;
+      setLoading(true, 'Menghapus mapel...');
+      try {
+        const json = await postToGAS({ action: 'deleteMapel', kode });
+        if (json.status === 'success') {
+          await loadAllData();
+          showToast(json.message);
+        } else {
+          showToast(json.message, 'error');
+        }
+      } catch (err) {
+        showToast('Gagal menghapus mapel: ' + err.message, 'error');
       } finally {
         setLoading(false);
       }
@@ -990,11 +1026,7 @@
 
       setLoading(true, 'Menyimpan rekap nilai siswa...');
       try {
-        const res = await fetch(GAS_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'saveNilaiSiswa', nisn, nilaiList })
-        });
-        const json = await res.json();
+        const json = await postToGAS({ action: 'saveNilaiSiswa', nisn, nilaiList });
         if (json.status === 'success') {
           await loadAllData();
           document.getElementById('select-siswa-nilai').value = nisn;
@@ -1004,7 +1036,7 @@
           showToast(json.message, 'error');
         }
       } catch (err) {
-        showToast('Gagal menyimpan nilai.', 'error');
+        showToast('Gagal menyimpan nilai: ' + err.message, 'error');
       } finally {
         setLoading(false);
       }
