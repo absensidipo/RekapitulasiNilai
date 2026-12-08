@@ -1,265 +1,440 @@
-/**
- * BACKEND SISTEM REKAP NILAI & CETAK DOKUMEN KELULUSAN (SKL, TRANSKRIP, RAPOR SEM 1-5)
- * Didesain untuk GitHub Pages Frontend + Google Sheets Database
- */
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Rekap Nilai & Kelulusan (SKL & Transkrip)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; }
 
-const SHEET_NAMES = {
-  PENGATURAN: 'Pengaturan',
-  SISWA: 'DataSiswa',
-  MAPEL: 'DataMapel',
-  NILAI: 'DataNilai'
-};
-
-// Inisialisasi struktur sheet otomatis jika belum ada
-function setupDatabase() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  
-  // 1. Sheet Pengaturan
-  let sheetSet = ss.getSheetByName(SHEET_NAMES.PENGATURAN);
-  if (!sheetSet) {
-    sheetSet = ss.insertSheet(SHEET_NAMES.PENGATURAN);
-    sheetSet.appendRow(['Key', 'Value']);
-    const defaultSettings = [
-      ['yayasan', 'YAYASAN NURUL HUDA'],
-      ['logo_yayasan', ''],
-      ['sekolah', 'SMP PANGERAN DIPONEGORO'],
-      ['logo_sekolah', ''],
-      ['alamat', 'Jl. Kebumen-Banjarnegara KM 25, Giritirto, Karanggayam, Kebumen'],
-      ['email', 'info@smppangerandiponegoro.sch.id'],
-      ['kepala_sekolah', 'Septika Wahyuni, S.Pd.'],
-      ['nip_kepsek', '-'],
-      ['tempat_surat', 'Karanggayam'],
-      ['tanggal_surat', '2 Juni 2027'],
-      ['nomor_skl', '421.3 / 045 / SMP.PD / VI / 2027'],
-      ['nomor_rekap', '421.3 / 046 / SMP.PD / V / 2027']
-    ];
-    sheetSet.getRange(2, 1, defaultSettings.length, 2).setValues(defaultSettings);
-  }
-
-  // 2. Sheet Data Siswa
-  let sheetSiswa = ss.getSheetByName(SHEET_NAMES.SISWA);
-  if (!sheetSiswa) {
-    sheetSiswa = ss.insertSheet(SHEET_NAMES.SISWA);
-    sheetSiswa.appendRow([
-      'NISN', 'NIS', 'Nama_Lengkap', 'Tempat_Lahir', 'Tanggal_Lahir', 
-      'Nama_Ortu', 'No_Peserta_Ujian', 'Status_Lulus'
-    ]);
-  }
-
-  // 3. Sheet Data Mapel
-  let sheetMapel = ss.getSheetByName(SHEET_NAMES.MAPEL);
-  if (!sheetMapel) {
-    sheetMapel = ss.insertSheet(SHEET_NAMES.MAPEL);
-    sheetMapel.appendRow(['Kode_Mapel', 'Nama_Mapel', 'Kelompok', 'Urutan']);
-    const defaultMapel = [
-      ['PAI', 'Pendidikan Agama dan Budi Pekerti', 'A', 1],
-      ['PPKN', 'Pendidikan Pancasila', 'A', 2],
-      ['BIND', 'Bahasa Indonesia', 'A', 3],
-      ['MTK', 'Matematika', 'A', 4],
-      ['IPA', 'Ilmu Pengetahuan Alam (IPA)', 'A', 5],
-      ['IPS', 'Ilmu Pengetahuan Sosial (IPS)', 'A', 6],
-      ['BING', 'Bahasa Inggris', 'A', 7],
-      ['SBK', 'Seni Budaya', 'B', 8],
-      ['PJOK', 'Pendidikan Jasmani, Olahraga, dan Kesehatan', 'B', 9],
-      ['INF', 'Informatika', 'B', 10],
-      ['BJAWA', 'Bahasa Jawa (Muatan Lokal)', 'B', 11]
-    ];
-    sheetMapel.getRange(2, 1, defaultMapel.length, 4).setValues(defaultMapel);
-  }
-
-  // 4. Sheet Data Nilai (Sem 1 s.d 6 + Nilai Ujian Sekolah)
-  let sheetNilai = ss.getSheetByName(SHEET_NAMES.NILAI);
-  if (!sheetNilai) {
-    sheetNilai = ss.insertSheet(SHEET_NAMES.NILAI);
-    sheetNilai.appendRow([
-      'ID_Nilai', 'NISN', 'Kode_Mapel', 
-      'Sem1', 'Sem2', 'Sem3', 'Sem4', 'Sem5', 'Sem6', 'Nilai_Ujian'
-    ]);
-  }
-}
-
-// Endpoint GET: Mengambil seluruh data ke Frontend GitHub
-function doGet(e) {
-  setupDatabase();
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  
-  const data = {
-    status: 'success',
-    pengaturan: getSettingsObject(ss.getSheetByName(SHEET_NAMES.PENGATURAN)),
-    siswa: sheetToObjects(ss.getSheetByName(SHEET_NAMES.SISWA)),
-    mapel: sheetToObjects(ss.getSheetByName(SHEET_NAMES.MAPEL)),
-    nilai: sheetToObjects(ss.getSheetByName(SHEET_NAMES.NILAI))
-  };
-
-  return ContentService.createTextOutput(JSON.stringify(data))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-// Endpoint POST: Menyimpan / Mengubah / Menghapus Data
-function doPost(e) {
-  setupDatabase();
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  
-  try {
-    const payload = JSON.parse(e.postData.contents);
-    const action = payload.action;
-
-    if (action === 'savePengaturan') {
-      const sheet = ss.getSheetByName(SHEET_NAMES.PENGATURAN);
-      const settings = payload.data;
-      const rows = sheet.getDataRange().getValues();
-      const keyMap = {};
-      for (let i = 1; i < rows.length; i++) {
-        keyMap[rows[i][0]] = i + 1;
+    /* Pengaturan Khusus Saat Print A4 */
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white;
+        padding: 0;
+        margin: 0;
       }
-
-      Object.keys(settings).forEach(key => {
-        if (keyMap[key]) {
-          sheet.getRange(keyMap[key], 2).setValue(settings[key]);
-        } else {
-          sheet.appendRow([key, settings[key]]);
-        }
-      });
-      return responseJSON({ status: 'success', message: 'Pengaturan sekolah berhasil disimpan!' });
+      .no-print { display: none !important; }
+      @page {
+        size: A4 portrait;
+        margin: 12mm 15mm 12mm 15mm;
+      }
     }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased">
 
-    if (action === 'saveSiswa') {
-      const sheet = ss.getSheetByName(SHEET_NAMES.SISWA);
-      const s = payload.data;
-      const rows = sheet.getDataRange().getValues();
-      let rowIndex = -1;
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex-col items-center justify-center text-white">
+    <div class="w-12 h-12 border-4 border-white border-t-transparent rounded-full animate-spin mb-3"></div>
+    <p id="loading-text" class="font-medium text-sm">Menghubungkan ke database...</p>
+  </div>
 
-      for (let i = 1; i < rows.length; i++) {
-        if (String(rows[i][0]) === String(s.NISN)) {
-          rowIndex = i + 1;
-          break;
-        }
-      }
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-lg shadow-lg text-white text-sm font-medium transition-all"></div>
 
-      const rowData = [
-        String(s.NISN), String(s.NIS), s.Nama_Lengkap, s.Tempat_Lahir, 
-        s.Tanggal_Lahir, s.Nama_Ortu, s.No_Peserta_Ujian, s.Status_Lulus || 'LULUS'
-      ];
+  <div class="min-h-screen flex flex-col md:flex-row no-print">
+    <!-- Sidebar Navigasi -->
+    <aside class="w-full md:w-64 bg-slate-900 text-slate-200 flex flex-col shrink-0">
+      <div class="p-5 border-b border-slate-800 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold shrink-0">
+          <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+        </div>
+        <div class="overflow-hidden">
+          <h1 class="font-bold text-white text-sm truncate" id="sidebar-school-name">E-KELULUSAN</h1>
+          <p class="text-xs text-slate-400 truncate">Rekap Nilai Kelas 7–9</p>
+        </div>
+      </div>
 
-      if (rowIndex > 0) {
-        sheet.getRange(rowIndex, 1, 1, rowData.length).setValues([rowData]);
-      } else {
-        sheet.appendRow(rowData);
-      }
-      return responseJSON({ status: 'success', message: 'Data siswa berhasil disimpan!' });
-    }
+      <nav class="flex-1 p-3 space-y-1 overflow-x-auto flex md:block">
+        <button onclick="switchTab('pengaturan')" data-tab="pengaturan" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium bg-blue-600 text-white">
+          <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
+          <span>Pengaturan Sekolah</span>
+        </button>
+        <button onclick="switchTab('siswa')" data-tab="siswa" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">
+          <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+          <span>Data Siswa & Mapel</span>
+        </button>
+        <button onclick="switchTab('nilai')" data-tab="nilai" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4 shrink-0"></i>
+          <span>Input Nilai Sem 1–6</span>
+        </button>
+        <button onclick="switchTab('cetak')" data-tab="cetak" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">
+          <i data-lucide="printer" class="w-4 h-4 shrink-0"></i>
+          <span>Cetak SKL & Transkrip</span>
+        </button>
+      </nav>
 
-    if (action === 'deleteSiswa') {
-      const sheet = ss.getSheetByName(SHEET_NAMES.SISWA);
-      const nisn = String(payload.nisn);
-      const rows = sheet.getDataRange().getValues();
-      for (let i = rows.length - 1; i >= 1; i--) {
-        if (String(rows[i][0]) === nisn) {
-          sheet.deleteRow(i + 1);
-        }
-      }
-      return responseJSON({ status: 'success', message: 'Data siswa berhasil dihapus!' });
-    }
+      <div class="p-4 border-t border-slate-800 text-xs text-slate-400">
+        <button onclick="loadAllData()" class="w-full py-2 px-3 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg flex items-center justify-center gap-2 transition">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sinkronkan Data
+        </button>
+      </div>
+    </aside>
 
-    if (action === 'saveMapel') {
-      const sheet = ss.getSheetByName(SHEET_NAMES.MAPEL);
-      const m = payload.data;
-      const rows = sheet.getDataRange().getValues();
-      let rowIndex = -1;
-
-      for (let i = 1; i < rows.length; i++) {
-        if (String(rows[i][0]) === String(m.Kode_Mapel)) {
-          rowIndex = i + 1;
-          break;
-        }
-      }
-
-      const rowData = [m.Kode_Mapel, m.Nama_Mapel, m.Kelompok || 'A', Number(m.Urutan) || 99];
-      if (rowIndex > 0) {
-        sheet.getRange(rowIndex, 1, 1, 4).setValues([rowData]);
-      } else {
-        sheet.appendRow(rowData);
-      }
-      return responseJSON({ status: 'success', message: 'Mata pelajaran berhasil disimpan!' });
-    }
-
-    if (action === 'deleteMapel') {
-      const sheet = ss.getSheetByName(SHEET_NAMES.MAPEL);
-      const kode = String(payload.kode);
-      const rows = sheet.getDataRange().getValues();
-      for (let i = rows.length - 1; i >= 1; i--) {
-        if (String(rows[i][0]) === kode) {
-          sheet.deleteRow(i + 1);
-        }
-      }
-      return responseJSON({ status: 'success', message: 'Mata pelajaran dihapus!' });
-    }
-
-    if (action === 'saveNilaiSiswa') {
-      const sheet = ss.getSheetByName(SHEET_NAMES.NILAI);
-      const nisn = String(payload.nisn);
-      const listNilai = payload.nilaiList; // Array objek nilai per mapel
-      const rows = sheet.getDataRange().getValues();
+    <!-- Konten Utama -->
+    <main class="flex-1 p-4 md:p-8 overflow-y-auto">
       
-      // Pemetaan ID_Nilai (NISN_KodeMapel) ke nomor baris
-      const idMap = {};
-      for (let i = 1; i < rows.length; i++) {
-        idMap[String(rows[i][0])] = i + 1;
+      <!-- ========================================================= -->
+      <!-- TAB 1: PENGATURAN SEKOLAH, YAYASAN, LOGO & KEPALA SEKOLAH -->
+      <!-- ========================================================= -->
+      <section id="tab-pengaturan" class="tab-content max-w-4xl mx-auto">
+        <div class="mb-6">
+          <h2 class="text-xl font-bold text-slate-800">Pengaturan Identitas & Kop Surat</h2>
+          <p class="text-sm text-slate-500">Data ini akan tampil otomatis pada Kop Surat SKL, Transkrip Nilai, dan Rekap Nilai Semester 1–5.</p>
+        </div>
+
+        <form id="form-pengaturan" onsubmit="simpanPengaturan(event)" class="bg-white rounded-xl shadow-xs border border-slate-200 p-6 space-y-6">
+          
+          <!-- Bagian Identitas Yayasan & Sekolah -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Yayasan -->
+            <div class="space-y-4 p-4 bg-slate-50 rounded-lg border border-slate-200">
+              <h3 class="font-semibold text-sm text-blue-700 flex items-center gap-2">
+                <i data-lucide="building-2" class="w-4 h-4"></i> Identitas Yayasan
+              </h3>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Nama Yayasan</label>
+                <input type="text" id="set-yayasan" required placeholder="Contoh: YAYASAN NURUL HUDA" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Logo Yayasan (Kiri Kop)</label>
+                <div class="flex items-center gap-4">
+                  <div class="w-16 h-16 rounded-lg border border-dashed border-slate-300 bg-white flex items-center justify-center overflow-hidden shrink-0">
+                    <img id="preview-logo-yayasan" src="" alt="Logo Yayasan" class="w-full h-full object-contain hidden" />
+                    <span id="placeholder-logo-yayasan" class="text-[10px] text-slate-400 text-center px-1">Belum ada logo</span>
+                  </div>
+                  <div class="flex-1">
+                    <input type="file" accept="image/*" onchange="handleLogoUpload(event, 'logo_yayasan')" class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
+                    <button type="button" onclick="hapusLogo('logo_yayasan')" class="mt-1.5 text-xs text-red-600 hover:underline">Hapus Logo</button>
+                  </div>
+                </div>
+                <input type="hidden" id="set-logo-yayasan" />
+              </div>
+            </div>
+
+            <!-- Sekolah -->
+            <div class="space-y-4 p-4 bg-slate-50 rounded-lg border border-slate-200">
+              <h3 class="font-semibold text-sm text-emerald-700 flex items-center gap-2">
+                <i data-lucide="school" class="w-4 h-4"></i> Identitas Sekolah
+              </h3>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Nama Sekolah</label>
+                <input type="text" id="set-sekolah" required placeholder="Contoh: SMP PANGERAN DIPONEGORO" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Logo Sekolah (Kanan Kop)</label>
+                <div class="flex items-center gap-4">
+                  <div class="w-16 h-16 rounded-lg border border-dashed border-slate-300 bg-white flex items-center justify-center overflow-hidden shrink-0">
+                    <img id="preview-logo-sekolah" src="" alt="Logo Sekolah" class="w-full h-full object-contain hidden" />
+                    <span id="placeholder-logo-sekolah" class="text-[10px] text-slate-400 text-center px-1">Belum ada logo</span>
+                  </div>
+                  <div class="flex-1">
+                    <input type="file" accept="image/*" onchange="handleLogoUpload(event, 'logo_sekolah')" class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100" />
+                    <button type="button" onclick="hapusLogo('logo_sekolah')" class="mt-1.5 text-xs text-red-600 hover:underline">Hapus Logo</button>
+                  </div>
+                </div>
+                <input type="hidden" id="set-logo-sekolah" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Kontak & Alamat -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="md:col-span-2">
+              <label class="block text-xs font-medium text-slate-700 mb-1">Alamat Lengkap Sekolah</label>
+              <input type="text" id="set-alamat" required placeholder="Jl. Kebumen-Banjarnegara KM 25, Giritirto, Karanggayam..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Email Sekolah</label>
+              <input type="email" id="set-email" required placeholder="info@sekolah.sch.id" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+            </div>
+          </div>
+
+          <!-- Kepala Sekolah & Penomoran Surat -->
+          <div class="border-t border-slate-200 pt-5">
+            <h3 class="font-semibold text-sm text-slate-800 mb-3">Pengesahan & Penomoran Surat</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Nama Kepala Sekolah (beserta gelar)</label>
+                <input type="text" id="set-kepsek" required placeholder="Septika Wahyuni, S.Pd." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">NIP / NIY Kepala Sekolah</label>
+                <input type="text" id="set-nip-kepsek" placeholder="Isi '-' jika non-PNS" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Tempat Ditetapkan Surat</label>
+                <input type="text" id="set-tempat-surat" placeholder="Karanggayam" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Tanggal Surat Kelulusan / Rekap</label>
+                <input type="text" id="set-tanggal-surat" placeholder="2 Juni 2027" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Nomor Surat Keterangan Lulus (SKL)</label>
+                <input type="text" id="set-nomor-skl" placeholder="421.3 / 045 / SMP.PD / VI / 2027" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Nomor Surat Rekap Rapor Sem 1–5</label>
+                <input type="text" id="set-nomor-rekap" placeholder="421.3 / 046 / SMP.PD / V / 2027" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-2">
+            <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-xs flex items-center gap-2 transition">
+              <i data-lucide="save" class="w-4 h-4"></i> Simpan Pengaturan
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TEMPAT TAHAP 3: DATA SISWA, MAPEL & INPUT NILAI SEM 1-6   -->
+      <!-- ========================================================= -->
+      <section id="tab-siswa" class="tab-content hidden max-w-6xl mx-auto">
+        <div class="bg-white p-6 rounded-xl border border-slate-200 text-center text-slate-500 text-sm">
+          Modul Data Siswa & Mata Pelajaran akan dipasang pada Tahap 3.
+        </div>
+      </section>
+
+      <section id="tab-nilai" class="tab-content hidden max-w-6xl mx-auto">
+        <div class="bg-white p-6 rounded-xl border border-slate-200 text-center text-slate-500 text-sm">
+          Modul Input & Rekap Nilai Semester 1–6 akan dipasang pada Tahap 3.
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TEMPAT TAHAP 4: CETAK SKL, TRANSKRIP & REKAP SEM 1-5      -->
+      <!-- ========================================================= -->
+      <section id="tab-cetak" class="tab-content hidden max-w-5xl mx-auto">
+        <div class="bg-white p-6 rounded-xl border border-slate-200 text-center text-slate-500 text-sm">
+          Modul Cetak SKL, Transkrip Nilai, dan Rekap Rapor Semester 1–5 akan dipasang pada Tahap 4.
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Area Khusus Cetak (A4) -->
+  <div id="print-area" class="hidden"></div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI URL GOOGLE APPS SCRIPT (GANTI DENGAN URL DEPLOYMENT TAHAP 1)
+    // =========================================================================
+    const GAS_URL = 'PASTE_URL_WEB_APP_APPS_SCRIPT_ANDA_DI_SINI';
+
+    // State Global Aplikasi
+    let APP_DATA = {
+      pengaturan: {},
+      siswa: [],
+      mapel: [],
+      nilai: []
+    };
+
+    // Inisialisasi saat halaman dimuat
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      if (GAS_URL && !GAS_URL.includes('PASTE_URL')) {
+        loadAllData();
+      } else {
+        showToast('Silakan tempel URL Google Apps Script pada variabel GAS_URL.', 'warning');
       }
+    });
 
-      listNilai.forEach(item => {
-        const idNilai = nisn + '_' + item.Kode_Mapel;
-        const rowData = [
-          idNilai, nisn, item.Kode_Mapel,
-          item.Sem1 || '', item.Sem2 || '', item.Sem3 || '', 
-          item.Sem4 || '', item.Sem5 || '', item.Sem6 || '', 
-          item.Nilai_Ujian || ''
-        ];
+    // Navigasi Tab
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
 
-        if (idMap[idNilai]) {
-          sheet.getRange(idMap[idNilai], 1, 1, 10).setValues([rowData]);
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.remove('text-slate-300', 'hover:bg-slate-800');
+          btn.classList.add('bg-blue-600', 'text-white');
         } else {
-          sheet.appendRow(rowData);
+          btn.classList.remove('bg-blue-600', 'text-white');
+          btn.classList.add('text-slate-300', 'hover:bg-slate-800');
         }
       });
-
-      return responseJSON({ status: 'success', message: 'Nilai siswa berhasil disimpan!' });
     }
 
-    return responseJSON({ status: 'error', message: 'Aksi tidak dikenali.' });
+    // Loading & Notifikasi
+    function setLoading(show, text = 'Memproses data...') {
+      const el = document.getElementById('loading-overlay');
+      document.getElementById('loading-text').textContent = text;
+      el.classList.toggle('hidden', !show);
+      el.classList.toggle('flex', show);
+    }
 
-  } catch (err) {
-    return responseJSON({ status: 'error', message: err.toString() });
-  }
-}
+    function showToast(msg, type = 'success') {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.className = 'fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 rounded-lg shadow-lg text-white text-sm font-medium transition-all ' +
+        (type === 'error' ? 'bg-red-600' : type === 'warning' ? 'bg-amber-600' : 'bg-emerald-600');
+      setTimeout(() => toast.classList.add('hidden'), 3500);
+    }
 
-// Helper: Mengubah sheet pengaturan menjadi objek key-value
-function getSettingsObject(sheet) {
-  const rows = sheet.getDataRange().getValues();
-  const obj = {};
-  for (let i = 1; i < rows.length; i++) {
-    obj[rows[i][0]] = rows[i][1];
-  }
-  return obj;
-}
+    // Mengambil Seluruh Data dari Google Sheets
+    async function loadAllData() {
+      setLoading(true, 'Mengambil data dari server...');
+      try {
+        const res = await fetch(GAS_URL);
+        const json = await res.json();
+        if (json.status === 'success') {
+          APP_DATA = json;
+          renderPengaturanForm();
+          // Hook render untuk Tahap 3 & 4
+          if (typeof renderSiswaDanMapel === 'function') renderSiswaDanMapel();
+          if (typeof renderDropdownSiswa === 'function') renderDropdownSiswa();
+          showToast('Data berhasil disinkronkan!');
+        } else {
+          showToast('Gagal memuat data: ' + json.message, 'error');
+        }
+      } catch (err) {
+        showToast('Koneksi gagal. Periksa URL Apps Script Anda.', 'error');
+      } finally {
+        setLoading(false);
+      }
+    }
 
-// Helper: Mengubah sheet tabel menjadi array of objects
-function sheetToObjects(sheet) {
-  const rows = sheet.getDataRange().getValues();
-  if (rows.length <= 1) return [];
-  const headers = rows[0];
-  const result = [];
-  for (let i = 1; i < rows.length; i++) {
-    const obj = {};
-    headers.forEach((h, idx) => {
-      obj[h] = rows[i][idx];
-    });
-    result.push(obj);
-  }
-  return result;
-}
+    // Mengisi Form Pengaturan dari Database
+    function renderPengaturanForm() {
+      const p = APP_DATA.pengaturan || {};
+      document.getElementById('set-yayasan').value = p.yayasan || '';
+      document.getElementById('set-sekolah').value = p.sekolah || '';
+      document.getElementById('set-alamat').value = p.alamat || '';
+      document.getElementById('set-email').value = p.email || '';
+      document.getElementById('set-kepsek').value = p.kepala_sekolah || '';
+      document.getElementById('set-nip-kepsek').value = p.nip_kepsek || '';
+      document.getElementById('set-tempat-surat').value = p.tempat_surat || '';
+      document.getElementById('set-tanggal-surat').value = p.tanggal_surat || '';
+      document.getElementById('set-nomor-skl').value = p.nomor_skl || '';
+      document.getElementById('set-nomor-rekap').value = p.nomor_rekap || '';
 
-function responseJSON(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
-}
+      if (p.sekolah) {
+        document.getElementById('sidebar-school-name').textContent = p.sekolah;
+      }
+
+      setLogoPreview('logo_yayasan', p.logo_yayasan || '');
+      setLogoPreview('logo_sekolah', p.logo_sekolah || '');
+    }
+
+    // Kompresi & Konversi Logo ke Base64 (Maks 180px agar ringan di Google Sheets)
+    function handleLogoUpload(event, fieldKey) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const MAX_SIZE = 180;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > height) {
+            if (width > MAX_SIZE) {
+              height *= MAX_SIZE / width;
+              width = MAX_SIZE;
+            }
+          } else {
+            if (height > MAX_SIZE) {
+              width *= MAX_SIZE / height;
+              height = MAX_SIZE;
+            }
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          // Simpan sebagai PNG transparan terkompresi
+          const dataUrl = canvas.toDataURL('image/png', 0.85);
+          setLogoPreview(fieldKey, dataUrl);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function setLogoPreview(fieldKey, base64Str) {
+      const isYayasan = fieldKey === 'logo_yayasan';
+      const inputEl = document.getElementById(isYayasan ? 'set-logo-yayasan' : 'set-logo-sekolah');
+      const imgEl = document.getElementById(isYayasan ? 'preview-logo-yayasan' : 'preview-logo-sekolah');
+      const phEl = document.getElementById(isYayasan ? 'placeholder-logo-yayasan' : 'placeholder-logo-sekolah');
+
+      inputEl.value = base64Str;
+      if (base64Str) {
+        imgEl.src = base64Str;
+        imgEl.classList.remove('hidden');
+        phEl.classList.add('hidden');
+      } else {
+        imgEl.src = '';
+        imgEl.classList.add('hidden');
+        phEl.classList.remove('hidden');
+      }
+    }
+
+    function hapusLogo(fieldKey) {
+      setLogoPreview(fieldKey, '');
+    }
+
+    // Simpan Pengaturan ke Google Sheets
+    async function simpanPengaturan(e) {
+      e.preventDefault();
+      const data = {
+        yayasan: document.getElementById('set-yayasan').value.trim(),
+        logo_yayasan: document.getElementById('set-logo-yayasan').value,
+        sekolah: document.getElementById('set-sekolah').value.trim(),
+        logo_sekolah: document.getElementById('set-logo-sekolah').value,
+        alamat: document.getElementById('set-alamat').value.trim(),
+        email: document.getElementById('set-email').value.trim(),
+        kepala_sekolah: document.getElementById('set-kepsek').value.trim(),
+        nip_kepsek: document.getElementById('set-nip-kepsek').value.trim(),
+        tempat_surat: document.getElementById('set-tempat-surat').value.trim(),
+        tanggal_surat: document.getElementById('set-tanggal-surat').value.trim(),
+        nomor_skl: document.getElementById('set-nomor-skl').value.trim(),
+        nomor_rekap: document.getElementById('set-nomor-rekap').value.trim()
+      };
+
+      setLoading(true, 'Menyimpan pengaturan sekolah...');
+      try {
+        const res = await fetch(GAS_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'savePengaturan', data: data })
+        });
+        const json = await res.json();
+        if (json.status === 'success') {
+          APP_DATA.pengaturan = data;
+          document.getElementById('sidebar-school-name').textContent = data.sekolah;
+          showToast(json.message);
+        } else {
+          showToast(json.message, 'error');
+        }
+      } catch (err) {
+        showToast('Gagal menyimpan pengaturan.', 'error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    // =========================================================================
+    // TEMPAT SCRIPT TAHAP 3 & TAHAP 4
+    // =========================================================================
+  </script>
+</body>
+</html>
