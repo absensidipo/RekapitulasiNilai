@@ -467,7 +467,7 @@
 
   <script>
     // GANTI DENGAN URL WEB APP ASLI DARI APPS SCRIPT (YANG BERAWALAN https://script.google.com/macros/s/.../exec)
-    const GAS_URL = 'https://script.googleusercontent.com/macros/echo?user_content_key=AYwcFuoSpc2Sh2gnr2qX_9BoWS7aDSXs1ndRZSiErlA93GbEp8WbzMfvX-ys9M1pUjtfy3uT_5qSq9nAev5YceS-ODr-2MsWVz2FIMcG1uY8-L5z2BHIWmsYcqZTU_qTbVgsB-gAkzClfT4n2g8BP4NdYtjJiJgbpjPszeFB9AnFluBD3XhTkrgS1trREdM--wg6Tu7rS1x-AtoLlAwN48bCzpijwwpRFlgsSQihW1hyqpVBFubfAG7tXprfAAIe_x77PY3B-DTsuzHyoX-SKkUNHspx7pLpmQ&lib=Mn5R0x3YpSKXRTtSUK0yTlDSBhMiHLMTX';
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycby1RC6tu9G-Zo4KeceQB5Lx1ZtA5DCLIV0o2E3Xz-6tznrPpTZ5hONZVSCuPPrp_TyE/exec';
 
     let APP_DATA = {
       pengaturan: {},
@@ -478,10 +478,10 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
-      if (GAS_URL && !GAS_URL.includes('https://script.googleusercontent.com/macros/echo?user_content_key=AYwcFuoSpc2Sh2gnr2qX_9BoWS7aDSXs1ndRZSiErlA93GbEp8WbzMfvX-ys9M1pUjtfy3uT_5qSq9nAev5YceS-ODr-2MsWVz2FIMcG1uY8-L5z2BHIWmsYcqZTU_qTbVgsB-gAkzClfT4n2g8BP4NdYtjJiJgbpjPszeFB9AnFluBD3XhTkrgS1trREdM--wg6Tu7rS1x-AtoLlAwN48bCzpijwwpRFlgsSQihW1hyqpVBFubfAG7tXprfAAIe_x77PY3B-DTsuzHyoX-SKkUNHspx7pLpmQ&lib=Mn5R0x3YpSKXRTtSUK0yTlDSBhMiHLMTX') && !GAS_URL.includes('googleusercontent.com')) {
+      if (GAS_URL && !GAS_URL.includes('https://script.google.com/macros/s/AKfycby1RC6tu9G-Zo4KeceQB5Lx1ZtA5DCLIV0o2E3Xz-6tznrPpTZ5hONZVSCuPPrp_TyE/exec') && !GAS_URL.includes('googleusercontent.com')) {
         loadAllData();
       } else {
-        showToast('Periksa GAS_URL: https://script.googleusercontent.com/macros/echo?user_content_key=AYwcFuoSpc2Sh2gnr2qX_9BoWS7aDSXs1ndRZSiErlA93GbEp8WbzMfvX-ys9M1pUjtfy3uT_5qSq9nAev5YceS-ODr-2MsWVz2FIMcG1uY8-L5z2BHIWmsYcqZTU_qTbVgsB-gAkzClfT4n2g8BP4NdYtjJiJgbpjPszeFB9AnFluBD3XhTkrgS1trREdM--wg6Tu7rS1x-AtoLlAwN48bCzpijwwpRFlgsSQihW1hyqpVBFubfAG7tXprfAAIe_x77PY3B-DTsuzHyoX-SKkUNHspx7pLpmQ&lib=Mn5R0x3YpSKXRTtSUK0yTlDSBhMiHLMTX', 'warning');
+        showToast('Periksa GAS_URL: https://script.google.com/macros/s/AKfycby1RC6tu9G-Zo4KeceQB5Lx1ZtA5DCLIV0o2E3Xz-6tznrPpTZ5hONZVSCuPPrp_TyE/exec', 'warning');
       }
     });
 
