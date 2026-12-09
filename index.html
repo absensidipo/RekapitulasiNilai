@@ -43,7 +43,7 @@
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-lg shadow-lg text-white text-sm font-medium transition-all"></div>
 
   <!-- ===================================================================== -->
-  <!-- HALAMAN LOGIN UTAMA (PERTAMA KALI MASUK)                                -->
+  <!-- HALAMAN LOGIN UTAMA                                                   -->
   <!-- ===================================================================== -->
   <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 p-4 no-print">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 border border-slate-200">
@@ -101,7 +101,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- APLIKASI UTAMA (TAMPIL SETELAH LOGIN BERHASIL)                        -->
+  <!-- APLIKASI UTAMA                                                        -->
   <!-- ===================================================================== -->
   <div id="main-app" class="min-h-screen hidden flex-col md:flex-row no-print">
     <!-- Sidebar Navigasi -->
@@ -125,11 +125,11 @@
         </button>
         <button onclick="switchTab('siswa')" data-tab="siswa" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">
           <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
-          <span>Data Siswa & Mapel</span>
+          <span>Data Siswa &amp; Mapel</span>
         </button>
         <button onclick="switchTab('nilai')" data-tab="nilai" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">
           <i data-lucide="file-spreadsheet" class="w-4 h-4 shrink-0"></i>
-          <span>Input Nilai & Import</span>
+          <span>Input Nilai &amp; Import</span>
         </button>
         <button onclick="switchTab('leger')" data-tab="leger" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">
           <i data-lucide="table-2" class="w-4 h-4 shrink-0"></i>
@@ -137,7 +137,7 @@
         </button>
         <button onclick="switchTab('cetak')" data-tab="cetak" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">
           <i data-lucide="printer" class="w-4 h-4 shrink-0"></i>
-          <span>Cetak SKL & Transkrip</span>
+          <span>Cetak SKL &amp; Transkrip</span>
         </button>
       </nav>
 
@@ -157,7 +157,7 @@
       <!-- TAB 1: PENGATURAN SEKOLAH -->
       <section id="tab-pengaturan" class="tab-content max-w-4xl mx-auto">
         <div class="mb-6">
-          <h2 class="text-xl font-bold text-slate-800">Pengaturan Identitas & Kop Surat</h2>
+          <h2 class="text-xl font-bold text-slate-800">Pengaturan Identitas &amp; Kop Surat</h2>
           <p class="text-sm text-slate-500">Data ini tampil otomatis pada Kop Surat SKL, Transkrip Nilai, Leger, dan Rekap Nilai Semester 1–5.</p>
         </div>
 
@@ -224,7 +224,7 @@
           </div>
 
           <div class="border-t border-slate-200 pt-5">
-            <h3 class="font-semibold text-sm text-slate-800 mb-3">Pengesahan & Penomoran Surat</h3>
+            <h3 class="font-semibold text-sm text-slate-800 mb-3">Pengesahan &amp; Penomoran Surat</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-xs font-medium text-slate-700 mb-1">Nama Kepala Sekolah (beserta gelar)</label>
@@ -247,8 +247,12 @@
                 <input type="text" id="set-nomor-skl" placeholder="421.3 / 045 / SMP.PD / VI / 2027" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
               </div>
               <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">Nomor Surat Transkrip Nilai</label>
+                <input type="text" id="set-nomor-transkrip" placeholder="421.3 / 046 / SMP.PD / VI / 2027" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+              </div>
+              <div class="md:col-span-2">
                 <label class="block text-xs font-medium text-slate-700 mb-1">Nomor Surat Rekap Rapor Sem 1–5</label>
-                <input type="text" id="set-nomor-rekap" placeholder="421.3 / 046 / SMP.PD / V / 2027" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+                <input type="text" id="set-nomor-rekap" placeholder="421.3 / 047 / SMP.PD / V / 2027" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
               </div>
             </div>
           </div>
@@ -261,17 +265,26 @@
         </form>
       </section>
 
-      <!-- TAB 2: DATA SISWA & MATA PELAJARAN -->
+      <!-- TAB 2: DATA SISWA (DENGAN IMPORT EXCEL) & MATA PELAJARAN -->
       <section id="tab-siswa" class="tab-content hidden max-w-6xl mx-auto space-y-8">
         <div class="bg-white rounded-xl shadow-xs border border-slate-200 p-6">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
             <div>
               <h2 class="text-lg font-bold text-slate-800">Daftar Peserta Didik — Tahun Ajaran <span class="label-tahun-text text-blue-700">2026/2027</span></h2>
-              <p class="text-xs text-slate-500">Data siswa terkelompok sesuai Tahun Ajaran yang dipilih saat login.</p>
+              <p class="text-xs text-slate-500">Anda dapat menambah siswa satu per satu atau mengimpor massal dari file Excel (.xlsx).</p>
             </div>
-            <button onclick="openModalSiswa()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg flex items-center gap-2 shrink-0">
-              <i data-lucide="user-plus" class="w-4 h-4"></i> Tambah Siswa
-            </button>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" onclick="downloadTemplateSiswaExcel()" class="px-3 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition">
+                <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-600"></i> Template Excel Siswa
+              </button>
+              <label class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 cursor-pointer transition">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i> Import Excel Siswa
+                <input type="file" accept=".xlsx, .xls, .csv" onchange="importSiswaDariExcel(event)" class="hidden" />
+              </label>
+              <button onclick="openModalSiswa()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 transition">
+                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Tambah Siswa
+              </button>
+            </div>
           </div>
 
           <div class="overflow-x-auto border border-slate-200 rounded-lg">
@@ -279,16 +292,17 @@
               <thead>
                 <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
                   <th class="p-3 font-semibold">No</th>
-                  <th class="p-3 font-semibold">NISN / NIS</th>
+                  <th class="p-3 font-semibold">NIS / NISN</th>
                   <th class="p-3 font-semibold">Nama Lengkap</th>
                   <th class="p-3 font-semibold">Tempat, Tgl Lahir</th>
                   <th class="p-3 font-semibold">Nama Orang Tua</th>
+                  <th class="p-3 font-semibold">No. Ijazah &amp; Tgl Lulus</th>
                   <th class="p-3 font-semibold">Status</th>
                   <th class="p-3 font-semibold text-center">Aksi</th>
                 </tr>
               </thead>
               <tbody id="tbody-siswa" class="divide-y divide-slate-200">
-                <tr><td colspan="7" class="p-4 text-center text-slate-400">Belum ada data siswa pada tahun ajaran ini.</td></tr>
+                <tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada data siswa pada tahun ajaran ini.</td></tr>
               </tbody>
             </table>
           </div>
@@ -332,7 +346,6 @@
             <p class="text-xs text-slate-500">Pilih tahap nilai di bawah ini. Isi langsung pada tabel atau gunakan <strong>Template Excel</strong> dan <strong>Import Excel (.xlsx)</strong>.</p>
           </div>
 
-          <!-- 8 Sub-Menu Pemisah Inputan -->
           <div class="flex flex-wrap gap-1.5 border-b border-slate-200 pb-4 mb-5">
             <button onclick="switchKomponenNilai('Sem1')" data-komp="Sem1" class="komp-btn px-3 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white">1. Semester 1 (Kls 7)</button>
             <button onclick="switchKomponenNilai('Sem2')" data-komp="Sem2" class="komp-btn px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">2. Semester 2 (Kls 7)</button>
@@ -344,7 +357,6 @@
             <button onclick="switchKomponenNilai('Ujian_Praktek')" data-komp="Ujian_Praktek" class="komp-btn px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">8. Ujian Praktek</button>
           </div>
 
-          <!-- Toolbar Aksi -->
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4 bg-slate-50 p-3.5 rounded-lg border border-slate-200">
             <div>
               <span class="text-xs text-slate-500">Sedang Mengelola:</span>
@@ -376,14 +388,14 @@
                 <tr><th class="p-3">Memuat...</th></tr>
               </thead>
               <tbody id="tbody-matrix-nilai" class="divide-y divide-slate-200">
-                <tr><td class="p-6 text-center text-slate-400">Memuat data siswa & mata pelajaran...</td></tr>
+                <tr><td class="p-6 text-center text-slate-400">Memuat data siswa &amp; mata pelajaran...</td></tr>
               </tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- TAB 4: LEGER NILAI (PER MAPEL & TOTAL NILAI PER ANAK) -->
+      <!-- TAB 4: LEGER NILAI -->
       <section id="tab-leger" class="tab-content hidden max-w-7xl mx-auto space-y-6">
         <div class="bg-white rounded-xl shadow-xs border border-slate-200 p-6">
           <div class="mb-4">
@@ -432,7 +444,7 @@
         <div class="bg-white rounded-xl shadow-xs border border-slate-200 p-6">
           <div class="mb-4">
             <h2 class="text-lg font-bold text-slate-800">Cetak Dokumen Kelulusan &amp; Rekap Nilai — Tahun Ajaran <span class="label-tahun-text text-blue-700">2026/2027</span></h2>
-            <p class="text-xs text-slate-500">SKL dan Transkrip Nilai menampilkan Nilai Akhir per mata pelajaran. Pilih siswa dan jenis dokumen untuk mencetak A4.</p>
+            <p class="text-xs text-slate-500">Pilih siswa dan jenis dokumen untuk melihat pratinjau ukuran kertas A4 sebelum dicetak atau disimpan sebagai PDF.</p>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
@@ -446,8 +458,8 @@
             <div class="md:col-span-4">
               <label class="block text-xs font-semibold text-slate-700 mb-1.5">2. Pilih Jenis Dokumen:</label>
               <select id="select-jenis-dokumen" onchange="previewDokumen()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white">
-                <option value="skl">Surat Keterangan Lulus (SKL - Nilai Akhir)</option>
-                <option value="transkrip">Transkrip Nilai Akhir (Nilai Akhir)</option>
+                <option value="skl">Surat Keterangan Lulus (SKL)</option>
+                <option value="transkrip">Transkrip Nilai Akhir</option>
                 <option value="rekap15">Surat Keterangan Rekap Rapor Sem 1–5</option>
               </select>
             </div>
@@ -480,12 +492,12 @@
           <form onsubmit="simpanSiswa(event)" class="space-y-3 text-xs">
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block font-medium mb-1">NISN *</label>
-                <input type="text" id="inp-nisn" required class="w-full px-3 py-2 border rounded-lg" />
-              </div>
-              <div>
                 <label class="block font-medium mb-1">NIS *</label>
                 <input type="text" id="inp-nis" required class="w-full px-3 py-2 border rounded-lg" />
+              </div>
+              <div>
+                <label class="block font-medium mb-1">NISN *</label>
+                <input type="text" id="inp-nisn" required class="w-full px-3 py-2 border rounded-lg" />
               </div>
             </div>
             <div>
@@ -508,7 +520,17 @@
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block font-medium mb-1">Nomor Peserta Ujian</label>
+                <label class="block font-medium mb-1">Nomor Ijazah (untuk Transkrip)</label>
+                <input type="text" id="inp-noijazah" placeholder="DN-03 Dd 0123456" class="w-full px-3 py-2 border rounded-lg" />
+              </div>
+              <div>
+                <label class="block font-medium mb-1">Tanggal Kelulusan (untuk Transkrip)</label>
+                <input type="text" id="inp-tgllulus" placeholder="2 Juni 2027" class="w-full px-3 py-2 border rounded-lg" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-medium mb-1">Nomor Peserta Ujian (Opsional)</label>
                 <input type="text" id="inp-nopes" placeholder="27-03-05-0123-0001" class="w-full px-3 py-2 border rounded-lg" />
               </div>
               <div>
@@ -598,7 +620,7 @@
     });
 
     // =========================================================================
-    // LOGIN & LOGOUT DENGAN FILTER TAHUN AJARAN (2026/2027 - 2034/2035)
+    // LOGIN & LOGOUT DENGAN FILTER TAHUN AJARAN
     // =========================================================================
     async function handleLogin(e) {
       e.preventDefault();
@@ -629,7 +651,6 @@
       document.getElementById('login-password').value = '';
     }
 
-    // Helper mengambil data siswa & nilai khusus Tahun Ajaran yang dipilih saat login
     function getSiswaTahunIni() {
       return (APP_DATA.siswa || []).filter(s => String(s.Tahun_Ajaran || '2026/2027') === TAHUN_AKTIF);
     }
@@ -741,6 +762,7 @@
       document.getElementById('set-tempat-surat').value = p.tempat_surat || '';
       document.getElementById('set-tanggal-surat').value = p.tanggal_surat || '';
       document.getElementById('set-nomor-skl').value = p.nomor_skl || '';
+      document.getElementById('set-nomor-transkrip').value = p.nomor_transkrip || '';
       document.getElementById('set-nomor-rekap').value = p.nomor_rekap || '';
 
       if (p.sekolah) {
@@ -805,6 +827,7 @@
         tempat_surat: document.getElementById('set-tempat-surat').value.trim(),
         tanggal_surat: document.getElementById('set-tanggal-surat').value.trim(),
         nomor_skl: document.getElementById('set-nomor-skl').value.trim(),
+        nomor_transkrip: document.getElementById('set-nomor-transkrip').value.trim(),
         nomor_rekap: document.getElementById('set-nomor-rekap').value.trim()
       };
       setLoading(true, 'Menyimpan pengaturan sekolah...');
@@ -822,20 +845,24 @@
       }
     }
 
-    // --- SISWA & MAPEL ---
+    // --- SISWA (MANUAL + IMPORT EXCEL) & MAPEL ---
     function renderSiswaDanMapel() {
       const siswaList = getSiswaTahunIni();
       const tbodySiswa = document.getElementById('tbody-siswa');
       if (siswaList.length === 0) {
-        tbodySiswa.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">Belum ada data siswa pada Tahun Ajaran ${TAHUN_AKTIF}. Klik "Tambah Siswa".</td></tr>`;
+        tbodySiswa.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada data siswa pada Tahun Ajaran ${TAHUN_AKTIF}. Klik "Tambah Siswa" atau "Import Excel Siswa".</td></tr>`;
       } else {
         tbodySiswa.innerHTML = siswaList.map((s, i) => `
           <tr class="hover:bg-slate-50">
             <td class="p-3">${i + 1}</td>
-            <td class="p-3 font-mono">${s.NISN} / ${s.NIS}</td>
+            <td class="p-3 font-mono">${s.NIS} / ${s.NISN}</td>
             <td class="p-3 font-semibold text-slate-800">${s.Nama_Lengkap}</td>
             <td class="p-3">${s.Tempat_Lahir}, ${s.Tanggal_Lahir}</td>
             <td class="p-3">${s.Nama_Ortu}</td>
+            <td class="p-3 text-[11px]">
+              <div class="font-mono text-slate-700">${s.Nomor_Ijazah || '-'}</div>
+              <div class="text-slate-400">${s.Tanggal_Kelulusan || '-'}</div>
+            </td>
             <td class="p-3">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${s.Status_Lulus === 'LULUS' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">
                 ${s.Status_Lulus || 'LULUS'}
@@ -870,6 +897,98 @@
       renderDropdownSiswa();
     }
 
+    function downloadTemplateSiswaExcel() {
+      const siswaList = getSiswaTahunIni();
+      const rows = siswaList.length > 0
+        ? siswaList.map((s, i) => ({
+            No: i + 1,
+            NIS: String(s.NIS),
+            NISN: String(s.NISN),
+            Nama_Lengkap: s.Nama_Lengkap,
+            Tempat_Lahir: s.Tempat_Lahir,
+            Tanggal_Lahir: s.Tanggal_Lahir,
+            Nama_Ortu: s.Nama_Ortu,
+            Nomor_Ijazah: s.Nomor_Ijazah || '',
+            Tanggal_Kelulusan: s.Tanggal_Kelulusan || '2 Juni 2027',
+            Status_Lulus: s.Status_Lulus || 'LULUS'
+          }))
+        : [{
+            No: 1,
+            NIS: '24001',
+            NISN: '0112345678',
+            Nama_Lengkap: 'CONTOH NAMA SISWA',
+            Tempat_Lahir: 'Kebumen',
+            Tanggal_Lahir: '15 Agustus 2011',
+            Nama_Ortu: 'Ahmad Sudirman',
+            Nomor_Ijazah: 'DN-03 Dd 0000001',
+            Tanggal_Kelulusan: '2 Juni 2027',
+            Status_Lulus: 'LULUS'
+          }];
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'DataSiswa');
+      XLSX.writeFile(wb, `Template_Siswa_${TAHUN_AKTIF.replace('/', '-')}.xlsx`);
+    }
+
+    function importSiswaDariExcel(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const jsonRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+          const parsedList = [];
+          jsonRows.forEach(row => {
+            const nisn = String(row.NISN || row.nisn || '').trim();
+            const nama = String(row.Nama_Lengkap || row.NAMA_LENGKAP || row.Nama || '').trim();
+            if (!nisn || !nama) return;
+
+            parsedList.push({
+              NISN: nisn,
+              NIS: String(row.NIS || row.nis || '').trim(),
+              Nama_Lengkap: nama.toUpperCase(),
+              Tempat_Lahir: String(row.Tempat_Lahir || row.TEMPAT_LAHIR || '').trim(),
+              Tanggal_Lahir: String(row.Tanggal_Lahir || row.TANGGAL_LAHIR || '').trim(),
+              Nama_Ortu: String(row.Nama_Ortu || row.NAMA_ORTU || row.Nama_Orang_Tua || '').trim(),
+              Nomor_Ijazah: String(row.Nomor_Ijazah || row.NOMOR_IJAZAH || '').trim(),
+              Tanggal_Kelulusan: String(row.Tanggal_Kelulusan || row.TANGGAL_KELULUSAN || '').trim(),
+              Status_Lulus: String(row.Status_Lulus || 'LULUS').trim().toUpperCase()
+            });
+          });
+
+          event.target.value = '';
+          if (parsedList.length === 0) {
+            showToast('Tidak ada baris valid (NISN & Nama_Lengkap wajib terisi) di file Excel.', 'warning');
+            return;
+          }
+
+          setLoading(true, `Mengimpor ${parsedList.length} data siswa ke Tahun Ajaran ${TAHUN_AKTIF}...`);
+          const json = await postToGAS({
+            action: 'saveSiswaBatch',
+            tahun: TAHUN_AKTIF,
+            list: parsedList
+          });
+          if (json.status === 'success') {
+            await loadAllData();
+            showToast(json.message);
+          } else {
+            showToast(json.message, 'error');
+          }
+        } catch (err) {
+          showToast('Gagal mengimpor Excel siswa: ' + err.message, 'error');
+        } finally {
+          setLoading(false);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
     function renderDropdownSiswa() {
       const siswaList = getSiswaTahunIni();
       const optionsSiswa = '<option value="">-- Pilih Nama Siswa --</option>' +
@@ -892,7 +1011,7 @@
       document.getElementById('modal-siswa-title').textContent = isEdit ? `Edit Data Siswa (${TAHUN_AKTIF})` : `Tambah Data Siswa (${TAHUN_AKTIF})`;
       document.getElementById('inp-nisn').readOnly = isEdit;
       if (!isEdit) {
-        ['inp-nisn','inp-nis','inp-nama','inp-tempat','inp-tgllahir','inp-ortu','inp-nopes'].forEach(id => document.getElementById(id).value = '');
+        ['inp-nisn','inp-nis','inp-nama','inp-tempat','inp-tgllahir','inp-ortu','inp-noijazah','inp-tgllulus','inp-nopes'].forEach(id => document.getElementById(id).value = '');
         document.getElementById('inp-status').value = 'LULUS';
       }
       document.getElementById('modal-siswa').classList.remove('hidden');
@@ -912,6 +1031,8 @@
       document.getElementById('inp-tempat').value = s.Tempat_Lahir;
       document.getElementById('inp-tgllahir').value = s.Tanggal_Lahir;
       document.getElementById('inp-ortu').value = s.Nama_Ortu;
+      document.getElementById('inp-noijazah').value = s.Nomor_Ijazah || '';
+      document.getElementById('inp-tgllulus').value = s.Tanggal_Kelulusan || '';
       document.getElementById('inp-nopes').value = s.No_Peserta_Ujian || '';
       document.getElementById('inp-status').value = s.Status_Lulus || 'LULUS';
     }
@@ -924,6 +1045,8 @@
         Tempat_Lahir: document.getElementById('inp-tempat').value.trim(),
         Tanggal_Lahir: document.getElementById('inp-tgllahir').value.trim(),
         Nama_Ortu: document.getElementById('inp-ortu').value.trim(),
+        Nomor_Ijazah: document.getElementById('inp-noijazah').value.trim(),
+        Tanggal_Kelulusan: document.getElementById('inp-tgllulus').value.trim(),
         No_Peserta_Ujian: document.getElementById('inp-nopes').value.trim(),
         Status_Lulus: document.getElementById('inp-status').value,
         Tahun_Ajaran: TAHUN_AKTIF
@@ -1026,7 +1149,7 @@
 
       if (siswaList.length === 0 || sortedMapel.length === 0) {
         thead.innerHTML = '<tr><th class="p-3">Informasi</th></tr>';
-        tbody.innerHTML = `<tr><td class="p-6 text-center text-slate-400">Harap isi Data Siswa (Tahun Ajaran ${TAHUN_AKTIF}) dan Mata Pelajaran terlebih dahulu pada menu "Data Siswa & Mapel".</td></tr>`;
+        tbody.innerHTML = `<tr><td class="p-6 text-center text-slate-400">Harap isi Data Siswa (Tahun Ajaran ${TAHUN_AKTIF}) dan Mata Pelajaran terlebih dahulu pada menu "Data Siswa &amp; Mapel".</td></tr>`;
         return;
       }
 
@@ -1263,7 +1386,7 @@
     function buildTandaTanganHTML(denganFoto = false) {
       const p = APP_DATA.pengaturan || {};
       return `
-        <table style="width: 100%; margin-top: 14px; font-size: 10pt; border-collapse: collapse;">
+        <table style="width: 100%; margin-top: 12px; font-size: 10pt; border-collapse: collapse;">
           <tr>
             <td style="width: 58%; vertical-align: top; text-align: right; padding-right: 24px;">
               ${denganFoto ? `
@@ -1275,7 +1398,7 @@
             <td style="width: 42%; vertical-align: top; line-height: 1.3;">
               <div>${p.tempat_surat || 'Karanggayam'}, ${p.tanggal_surat || ''}</div>
               <div>Kepala Sekolah,</div>
-              <div style="height: 54px;"></div>
+              <div style="height: 50px;"></div>
               <div style="font-weight: bold; text-decoration: underline;">${p.kepala_sekolah || '.........................'}</div>
               <div>NIP/NIY. ${p.nip_kepsek || '-'}</div>
             </td>
@@ -1285,7 +1408,7 @@
     }
 
     // =========================================================================
-    // MODUL LEGER NILAI (PER MAPEL & TOTAL NILAI PER ANAK)
+    // MODUL LEGER NILAI
     // =========================================================================
     function toggleFilterMapelLeger() {
       const mode = document.getElementById('select-mode-leger').value;
@@ -1312,7 +1435,6 @@
 
       let html = buildKopSuratHTML(true);
 
-      // MODE 1: LEGER PER MATA PELAJARAN
       if (mode === 'per_mapel') {
         const kodeMapel = document.getElementById('select-mapel-leger').value || sortedMapel[0].Kode_Mapel;
         const mapelObj = sortedMapel.find(m => m.Kode_Mapel === kodeMapel) || sortedMapel[0];
@@ -1381,10 +1503,7 @@
             </tbody>
           </table>
         `;
-      }
-
-      // MODE 2: LEGER TOTAL NILAI PER ANAK
-      else {
+      } else {
         html += `
           <div style="text-align: center; margin-bottom: 10px;">
             <div style="font-size: 11.5pt; font-weight: bold; text-decoration: underline;">
@@ -1506,7 +1625,7 @@
     }
 
     // =========================================================================
-    // CETAK SKL, TRANSKRIP (HANYA NILAI AKHIR) & REKAP RAPOR SEM 1-5
+    // CETAK SKL, TRANSKRIP NILAI & REKAP RAPOR SEM 1 - 5
     // =========================================================================
     function previewDokumen() {
       const nisn = document.getElementById('select-siswa-cetak').value;
@@ -1554,7 +1673,7 @@
 
       let html = buildKopSuratHTML(false);
 
-      // 1. SURAT KETERANGAN LULUS (SKL - HANYA NILAI AKHIR, TANPA NOMOR PESERTA)
+      // 1. SURAT KETERANGAN LULUS (SKL)
       if (jenis === 'skl') {
         html += `
           <div style="text-align: center; margin-bottom: 10px;">
@@ -1565,11 +1684,10 @@
           ${blokPenandatangan}
 
           <table style="width: 100%; font-size: 10.5pt; line-height: 1.35; margin-bottom: 8px; margin-left: 14px;">
-            <tr><td style="width: 185px;">Nama Lengkap</td><td style="width: 12px;">:</td><td style="font-weight: bold;">${siswa.Nama_Lengkap}</td></tr>
-            <tr><td>Tempat, Tanggal Lahir</td><td>:</td><td>${siswa.Tempat_Lahir}, ${siswa.Tanggal_Lahir}</td></tr>
+            <tr><td style="width: 185px;">Nama</td><td style="width: 12px;">:</td><td style="font-weight: bold;">${siswa.Nama_Lengkap}</td></tr>
+            <tr><td>Tempat / Tanggal Lahir</td><td>:</td><td>${siswa.Tempat_Lahir}, ${siswa.Tanggal_Lahir}</td></tr>
             <tr><td>Nama Orang Tua / Wali</td><td>:</td><td>${siswa.Nama_Ortu}</td></tr>
-            <tr><td>Nomor Induk Siswa (NIS)</td><td>:</td><td>${siswa.NIS}</td></tr>
-            <tr><td>Nomor Induk Siswa Nasional</td><td>:</td><td>${siswa.NISN}</td></tr>
+            <tr><td>NIS / NISN</td><td>:</td><td>${siswa.NIS} / ${siswa.NISN}</td></tr>
           </table>
 
           <p style="font-size: 10.5pt; text-align: justify; line-height: 1.35; margin-bottom: 6px;">
@@ -1616,45 +1734,47 @@
         html += buildTandaTanganHTML(true);
       }
 
-      // 2. TRANSKRIP NILAI AKHIR (HANYA NILAI AKHIR)
+      // 2. TRANSKRIP NILAI AKHIR (DENGAN NOMOR SURAT & URUTAN BIODATA BARU)
       else if (jenis === 'transkrip') {
         html += `
-          <div style="text-align: center; margin-bottom: 14px;">
-            <div style="font-size: 12.5pt; font-weight: bold; text-decoration: underline;">TRANSKRIP NILAI AKHIR</div>
-            <div style="font-size: 10pt;">Tahun Ajaran ${TAHUN_AKTIF}</div>
+          <div style="text-align: center; margin-bottom: 12px;">
+            <div style="font-size: 12pt; font-weight: bold; text-decoration: underline;">TRANSKRIP NILAI AKHIR</div>
+            <div style="font-size: 10pt;">Nomor: ${p.nomor_transkrip || '421.3 / ... / ...'}</div>
           </div>
 
-          <table style="width: 100%; font-size: 10.5pt; line-height: 1.4; margin-bottom: 12px; margin-left: 10px;">
-            <tr><td style="width: 185px;">Nama Lengkap</td><td style="width: 12px;">:</td><td style="font-weight: bold;">${siswa.Nama_Lengkap}</td></tr>
+          <table style="width: 100%; font-size: 10pt; line-height: 1.35; margin-bottom: 10px; margin-left: 10px;">
+            <tr><td style="width: 225px;">Satuan Pendidikan</td><td style="width: 12px;">:</td><td>${p.sekolah || 'SMP Pangeran Diponegoro Karanggayam'}</td></tr>
+            <tr><td>Nomor Pokok Sekolah Nasional</td><td>:</td><td>20304960</td></tr>
+            <tr><td>Nama Lengkap</td><td>:</td><td style="font-weight: bold;">${siswa.Nama_Lengkap}</td></tr>
             <tr><td>Tempat, Tanggal Lahir</td><td>:</td><td>${siswa.Tempat_Lahir}, ${siswa.Tanggal_Lahir}</td></tr>
             <tr><td>NIS / NISN</td><td>:</td><td>${siswa.NIS} / ${siswa.NISN}</td></tr>
-            <tr><td>Nomor Peserta Ujian</td><td>:</td><td>${siswa.No_Peserta_Ujian || '-'}</td></tr>
-            <tr><td>Nama Orang Tua / Wali</td><td>:</td><td>${siswa.Nama_Ortu}</td></tr>
+            <tr><td>Nomor Ijazah</td><td>:</td><td>${siswa.Nomor_Ijazah || '-'}</td></tr>
+            <tr><td>Tanggal Kelulusan</td><td>:</td><td>${siswa.Tanggal_Kelulusan || p.tanggal_surat || '-'}</td></tr>
           </table>
 
-          <table style="width: 100%; border-collapse: collapse; font-size: 10pt;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 9.5pt;">
             <thead>
               <tr style="background-color: #f1f5f9;">
-                <th style="border: 1px solid #000; padding: 5px; width: 40px; text-align: center;">No</th>
-                <th style="border: 1px solid #000; padding: 5px; text-align: left;">Mata Pelajaran</th>
-                <th style="border: 1px solid #000; padding: 5px; width: 110px; text-align: center;">Nilai Akhir</th>
+                <th style="border: 1px solid #000; padding: 4px; width: 40px; text-align: center;">No</th>
+                <th style="border: 1px solid #000; padding: 4px; text-align: left;">Mata Pelajaran</th>
+                <th style="border: 1px solid #000; padding: 4px; width: 110px; text-align: center;">Nilai Akhir</th>
               </tr>
             </thead>
             <tbody>
               ${listNilai.map(m => `
                 <tr>
-                  <td style="border: 1px solid #000; padding: 4px 5px; text-align: center;">${m.no}</td>
-                  <td style="border: 1px solid #000; padding: 4px 8px;">${m.nama}</td>
-                  <td style="border: 1px solid #000; padding: 4px 5px; text-align: center; font-weight: bold;">${fmtNilai(m.nilaiAkhir)}</td>
+                  <td style="border: 1px solid #000; padding: 3px 5px; text-align: center;">${m.no}</td>
+                  <td style="border: 1px solid #000; padding: 3px 8px;">${m.nama}</td>
+                  <td style="border: 1px solid #000; padding: 3px 5px; text-align: center; font-weight: bold;">${fmtNilai(m.nilaiAkhir)}</td>
                 </tr>
               `).join('')}
               <tr style="font-weight: bold; background-color: #f8fafc;">
-                <td colspan="2" style="border: 1px solid #000; padding: 5px 8px; text-align: right;">Jumlah Nilai</td>
-                <td style="border: 1px solid #000; padding: 5px; text-align: center;">${totalNilaiAkhir}</td>
+                <td colspan="2" style="border: 1px solid #000; padding: 4px 8px; text-align: right;">Jumlah Nilai</td>
+                <td style="border: 1px solid #000; padding: 4px; text-align: center;">${totalNilaiAkhir}</td>
               </tr>
               <tr style="font-weight: bold; background-color: #f8fafc;">
-                <td colspan="2" style="border: 1px solid #000; padding: 5px 8px; text-align: right;">Rata-Rata Nilai Akhir</td>
-                <td style="border: 1px solid #000; padding: 5px; text-align: center;">${rataAkhirTotal}</td>
+                <td colspan="2" style="border: 1px solid #000; padding: 4px 8px; text-align: right;">Rata-Rata Nilai Akhir</td>
+                <td style="border: 1px solid #000; padding: 4px; text-align: center;">${rataAkhirTotal}</td>
               </tr>
             </tbody>
           </table>
@@ -1673,11 +1793,9 @@
           ${blokPenandatangan}
 
           <table style="width: 100%; font-size: 10pt; line-height: 1.35; margin-bottom: 8px; margin-left: 14px;">
-            <tr><td style="width: 185px;">Nama Lengkap</td><td style="width: 12px;">:</td><td style="font-weight: bold;">${siswa.Nama_Lengkap}</td></tr>
-            <tr><td>Tempat, Tanggal Lahir</td><td>:</td><td>${siswa.Tempat_Lahir}, ${siswa.Tanggal_Lahir}</td></tr>
-            <tr><td>Nama Orang Tua / Wali</td><td>:</td><td>${siswa.Nama_Ortu}</td></tr>
-            <tr><td>Nomor Induk Siswa (NIS)</td><td>:</td><td>${siswa.NIS}</td></tr>
-            <tr><td>Nomor Induk Siswa Nasional</td><td>:</td><td>${siswa.NISN}</td></tr>
+            <tr><td style="width: 185px;">Nama</td><td style="width: 12px;">:</td><td style="font-weight: bold;">${siswa.Nama_Lengkap}</td></tr>
+            <tr><td>Tempat / Tanggal Lahir</td><td>:</td><td>${siswa.Tempat_Lahir}, ${siswa.Tanggal_Lahir}</td></tr>
+            <tr><td>NIS / NISN</td><td>:</td><td>${siswa.NIS} / ${siswa.NISN}</td></tr>
           </table>
 
           <p style="font-size: 10pt; text-align: justify; line-height: 1.35; margin-bottom: 6px;">
@@ -1737,6 +1855,7 @@
       wrapper.innerHTML = html;
       document.getElementById('print-area').innerHTML = `<div style="font-family: 'Times New Roman', Times, serif; color: #000;">${html}</div>`;
     }
+
     function cetakDokumenSekarang() {
       setPrintOrientation('portrait');
       const printArea = document.getElementById('print-area');
