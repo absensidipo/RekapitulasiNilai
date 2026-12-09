@@ -471,11 +471,11 @@
             </div>
           </div>
 
-          <!-- Panel Checklist Mapel Khusus Rekap Sem 1-5 (PPDB SMA/SMK) -->
+          <!-- Panel Checklist Mapel Khusus Rekap Sem 1-5 (Urutan Sesuai Klik Ceklis) -->
           <div id="panel-filter-mapel-rekap" class="hidden mt-4 pt-4 border-t border-slate-200">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <label class="text-xs font-semibold text-slate-700">
-                3. Pilih Mata Pelajaran yang Ditampilkan (Sesuai Ketentuan PPDB SMA/SMK):
+                3. Pilih Mata Pelajaran yang Ditampilkan (Yang dicentang lebih dulu otomatis menjadi urutan #1):
               </label>
               <div class="space-x-2 text-xs">
                 <button type="button" onclick="toggleSemuaMapelRekap(true)" class="text-blue-600 hover:underline font-medium">Centang Semua</button>
@@ -1033,7 +1033,6 @@
       if (!container) return;
       const sortedMapel = [...(APP_DATA.mapel || [])].sort((a, b) => Number(a.Urutan) - Number(b.Urutan));
       
-      // Awalnya semua mapel tercentang sesuai urutan default
       URUTAN_CEKLIS_REKAP = sortedMapel.map(m => m.Kode_Mapel);
 
       container.innerHTML = sortedMapel.map(m => `
@@ -1053,10 +1052,10 @@
       const kode = checkbox.value;
       if (checkbox.checked) {
         if (!URUTAN_CEKLIS_REKAP.includes(kode)) {
-          URUTAN_CEKLIS_REKAP.push(kode); // Tambahkan ke urutan paling akhir saat diklik
+          URUTAN_CEKLIS_REKAP.push(kode);
         }
       } else {
-        URUTAN_CEKLIS_REKAP = URUTAN_CEKLIS_REKAP.filter(k => k !== kode); // Hapus jika centang dilepas
+        URUTAN_CEKLIS_REKAP = URUTAN_CEKLIS_REKAP.filter(k => k !== kode);
       }
       updateBadgeUrutanRekap();
       previewDokumen();
@@ -1703,7 +1702,7 @@
     }
 
     // =========================================================================
-    // CETAK SKL, TRANSKRIP NILAI & REKAP RAPOR SEM 1 - 5 (DENGAN FILTER MAPEL)
+    // CETAK SKL, TRANSKRIP NILAI & REKAP RAPOR SEM 1 - 5 (URUTAN SESUAI CEKLIS)
     // =========================================================================
     function previewDokumen() {
       const nisn = document.getElementById('select-siswa-cetak').value;
@@ -1712,7 +1711,6 @@
       const btnPrint = document.getElementById('btn-print-doc');
       const panelFilter = document.getElementById('panel-filter-mapel-rekap');
 
-      // Tampilkan checklist mapel hanya ketika jenis dokumen adalah Rekap Sem 1-5
       if (panelFilter) {
         panelFilter.classList.toggle('hidden', jenis !== 'rekap15');
       }
@@ -1871,10 +1869,11 @@
         html += buildTandaTanganHTML(false);
       }
 
-      // 3. SURAT KETERANGAN REKAPITULASI NILAI RAPOR SEMESTER 1 - 5
+      // 3. SURAT KETERANGAN REKAPITULASI NILAI RAPOR SEMESTER 1 - 5 (URUTAN SESUAI CEKLIS)
       else if (jenis === 'rekap15') {
-        const checkedKodes = Array.from(document.querySelectorAll('.chk-mapel-rekap:checked')).map(cb => cb.value);
-        const filteredNilai = listNilai.filter(m => checkedKodes.includes(m.kode));
+        const filteredNilai = URUTAN_CEKLIS_REKAP
+          .map(kode => listNilai.find(m => m.kode === kode))
+          .filter(Boolean);
 
         html += `
           <div style="text-align: center; margin-bottom: 10px;">
@@ -1967,9 +1966,6 @@
       wrapper.innerHTML = html;
       document.getElementById('print-area').innerHTML = `<div style="font-family: 'Times New Roman', Times, serif; color: #000;">${html}</div>`;
     }
-    wrapper.innerHTML = html;
-      document.getElementById('print-area').innerHTML = `<div style="font-family: 'Times New Roman', Times, serif; color: #000;">${html}</div>`;
-    }
 
     function cetakDokumenSekarang() {
       setPrintOrientation('portrait');
@@ -1978,9 +1974,6 @@
       window.print();
       printArea.classList.add('hidden');
     }
-  </script>
-</body>
-</html>
   </script>
 </body>
 </html>
