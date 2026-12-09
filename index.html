@@ -1026,20 +1026,62 @@
       renderCheckboxMapelRekap();
     }
 
+    let URUTAN_CEKLIS_REKAP = [];
+
     function renderCheckboxMapelRekap() {
       const container = document.getElementById('list-checkbox-mapel-rekap');
       if (!container) return;
       const sortedMapel = [...(APP_DATA.mapel || [])].sort((a, b) => Number(a.Urutan) - Number(b.Urutan));
+      
+      // Awalnya semua mapel tercentang sesuai urutan default
+      URUTAN_CEKLIS_REKAP = sortedMapel.map(m => m.Kode_Mapel);
+
       container.innerHTML = sortedMapel.map(m => `
-        <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none bg-white px-2.5 py-1.5 rounded border border-slate-200 hover:border-blue-400">
-          <input type="checkbox" value="${m.Kode_Mapel}" checked onchange="previewDokumen()" class="chk-mapel-rekap rounded text-blue-600 focus:ring-blue-500" />
-          <span class="truncate" title="${m.Nama_Mapel}">${m.Nama_Mapel}</span>
+        <label class="flex items-center justify-between gap-2 text-xs text-slate-700 cursor-pointer select-none bg-white px-2.5 py-1.5 rounded border border-slate-200 hover:border-blue-400">
+          <div class="flex items-center gap-2 overflow-hidden">
+            <input type="checkbox" value="${m.Kode_Mapel}" checked onchange="handleCheckMapelRekap(this)" class="chk-mapel-rekap rounded text-blue-600 focus:ring-blue-500 shrink-0" />
+            <span class="truncate" title="${m.Nama_Mapel}">${m.Nama_Mapel}</span>
+          </div>
+          <span id="badge-urutan-${m.Kode_Mapel}" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 shrink-0">
+            #${URUTAN_CEKLIS_REKAP.indexOf(m.Kode_Mapel) + 1}
+          </span>
         </label>
       `).join('');
     }
 
+    function handleCheckMapelRekap(checkbox) {
+      const kode = checkbox.value;
+      if (checkbox.checked) {
+        if (!URUTAN_CEKLIS_REKAP.includes(kode)) {
+          URUTAN_CEKLIS_REKAP.push(kode); // Tambahkan ke urutan paling akhir saat diklik
+        }
+      } else {
+        URUTAN_CEKLIS_REKAP = URUTAN_CEKLIS_REKAP.filter(k => k !== kode); // Hapus jika centang dilepas
+      }
+      updateBadgeUrutanRekap();
+      previewDokumen();
+    }
+
+    function updateBadgeUrutanRekap() {
+      document.querySelectorAll('.chk-mapel-rekap').forEach(cb => {
+        const badge = document.getElementById('badge-urutan-' + cb.value);
+        if (!badge) return;
+        const idx = URUTAN_CEKLIS_REKAP.indexOf(cb.value);
+        if (idx !== -1) {
+          badge.textContent = '#' + (idx + 1);
+          badge.classList.remove('hidden');
+        } else {
+          badge.textContent = '';
+          badge.classList.add('hidden');
+        }
+      });
+    }
+
     function toggleSemuaMapelRekap(checked) {
+      const sortedMapel = [...(APP_DATA.mapel || [])].sort((a, b) => Number(a.Urutan) - Number(b.Urutan));
+      URUTAN_CEKLIS_REKAP = checked ? sortedMapel.map(m => m.Kode_Mapel) : [];
       document.querySelectorAll('.chk-mapel-rekap').forEach(cb => cb.checked = checked);
+      updateBadgeUrutanRekap();
       previewDokumen();
     }
 
