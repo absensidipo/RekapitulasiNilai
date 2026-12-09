@@ -1538,67 +1538,78 @@
       const totalNilaiAkhir = validAkhir.length > 0 ? validAkhir.reduce((a, b) => a + b, 0).toFixed(2) : '-';
       const rataAkhirTotal = validAkhir.length > 0 ? (validAkhir.reduce((a, b) => a + b, 0) / validAkhir.length).toFixed(2) : '-';
 
+      const blokPenandatangan = `
+        <p style="font-size: 10.5pt; line-height: 1.35; margin-bottom: 4px;">
+          Yang bertanda tangan di bawah ini :
+        </p>
+        <table style="width: 100%; font-size: 10.5pt; line-height: 1.35; margin-bottom: 6px; margin-left: 14px;">
+          <tr><td style="width: 185px;">Nama</td><td style="width: 12px;">:</td><td style="font-weight: bold;">${p.kepala_sekolah || 'Septika Wahyuni, S.Pd.'}</td></tr>
+          <tr><td>Jabatan</td><td>:</td><td>Kepala SMP Pangeran Diponegoro</td></tr>
+          <tr><td>NPSN</td><td>:</td><td>20304960</td></tr>
+        </table>
+        <p style="font-size: 10.5pt; line-height: 1.35; margin-bottom: 4px;">
+          Dengan ini menerangkan bahwa:
+        </p>
+      `;
+
       let html = buildKopSuratHTML(false);
 
-      // 1. SURAT KETERANGAN LULUS (SKL - HANYA NILAI AKHIR)
+      // 1. SURAT KETERANGAN LULUS (SKL - HANYA NILAI AKHIR, TANPA NOMOR PESERTA)
       if (jenis === 'skl') {
         html += `
-          <div style="text-align: center; margin-bottom: 12px;">
+          <div style="text-align: center; margin-bottom: 10px;">
             <div style="font-size: 12pt; font-weight: bold; text-decoration: underline;">SURAT KETERANGAN LULUS</div>
             <div style="font-size: 10pt;">Nomor: ${p.nomor_skl || '421.3 / ... / ...'}</div>
           </div>
 
-          <p style="font-size: 10.5pt; text-align: justify; line-height: 1.4; margin-bottom: 8px;">
-            Kepala ${p.sekolah || 'Sekolah'} menerangkan bahwa:
-          </p>
+          ${blokPenandatangan}
 
-          <table style="width: 100%; font-size: 10.5pt; line-height: 1.35; margin-bottom: 10px; margin-left: 12px;">
+          <table style="width: 100%; font-size: 10.5pt; line-height: 1.35; margin-bottom: 8px; margin-left: 14px;">
             <tr><td style="width: 185px;">Nama Lengkap</td><td style="width: 12px;">:</td><td style="font-weight: bold;">${siswa.Nama_Lengkap}</td></tr>
             <tr><td>Tempat, Tanggal Lahir</td><td>:</td><td>${siswa.Tempat_Lahir}, ${siswa.Tanggal_Lahir}</td></tr>
             <tr><td>Nama Orang Tua / Wali</td><td>:</td><td>${siswa.Nama_Ortu}</td></tr>
             <tr><td>Nomor Induk Siswa (NIS)</td><td>:</td><td>${siswa.NIS}</td></tr>
             <tr><td>Nomor Induk Siswa Nasional</td><td>:</td><td>${siswa.NISN}</td></tr>
-            <tr><td>Nomor Peserta Ujian</td><td>:</td><td>${siswa.No_Peserta_Ujian || '-'}</td></tr>
           </table>
 
-          <p style="font-size: 10.5pt; text-align: justify; line-height: 1.4; margin-bottom: 6px;">
+          <p style="font-size: 10.5pt; text-align: justify; line-height: 1.35; margin-bottom: 6px;">
             Berdasarkan kriteria kelulusan peserta didik yang telah ditetapkan oleh satuan pendidikan pada Tahun Ajaran ${TAHUN_AKTIF}, yang bersangkutan dinyatakan:
           </p>
 
-          <div style="text-align: center; font-size: 13pt; font-weight: bold; letter-spacing: 2px; border: 1.5px solid #000; padding: 5px; margin: 8px auto; width: 220px;">
+          <div style="text-align: center; font-size: 13pt; font-weight: bold; letter-spacing: 2px; border: 1.5px solid #000; padding: 4px; margin: 6px auto; width: 220px;">
             ${siswa.Status_Lulus || 'LULUS'}
           </div>
 
-          <p style="font-size: 10pt; margin-bottom: 6px;">Dengan daftar nilai kelulusan sebagai berikut:</p>
+          <p style="font-size: 10pt; margin-bottom: 5px;">Dengan daftar nilai kelulusan sebagai berikut:</p>
 
           <table style="width: 100%; border-collapse: collapse; font-size: 9.5pt;">
             <thead>
               <tr style="background-color: #f1f5f9;">
-                <th style="border: 1px solid #000; padding: 4px; width: 36px; text-align: center;">No</th>
-                <th style="border: 1px solid #000; padding: 4px; text-align: left;">Mata Pelajaran</th>
-                <th style="border: 1px solid #000; padding: 4px; width: 100px; text-align: center;">Nilai Akhir</th>
+                <th style="border: 1px solid #000; padding: 3.5px; width: 36px; text-align: center;">No</th>
+                <th style="border: 1px solid #000; padding: 3.5px; text-align: left;">Mata Pelajaran</th>
+                <th style="border: 1px solid #000; padding: 3.5px; width: 100px; text-align: center;">Nilai Akhir</th>
               </tr>
             </thead>
             <tbody>
               ${listNilai.map(m => `
                 <tr>
-                  <td style="border: 1px solid #000; padding: 3px 5px; text-align: center;">${m.no}</td>
-                  <td style="border: 1px solid #000; padding: 3px 8px;">${m.nama}</td>
-                  <td style="border: 1px solid #000; padding: 3px 5px; text-align: center; font-weight: bold;">${fmtNilai(m.nilaiAkhir)}</td>
+                  <td style="border: 1px solid #000; padding: 2.5px 5px; text-align: center;">${m.no}</td>
+                  <td style="border: 1px solid #000; padding: 2.5px 8px;">${m.nama}</td>
+                  <td style="border: 1px solid #000; padding: 2.5px 5px; text-align: center; font-weight: bold;">${fmtNilai(m.nilaiAkhir)}</td>
                 </tr>
               `).join('')}
               <tr style="font-weight: bold; background-color: #f8fafc;">
-                <td colspan="2" style="border: 1px solid #000; padding: 4px 8px; text-align: right;">Jumlah Nilai</td>
-                <td style="border: 1px solid #000; padding: 4px 5px; text-align: center;">${totalNilaiAkhir}</td>
+                <td colspan="2" style="border: 1px solid #000; padding: 3.5px 8px; text-align: right;">Jumlah Nilai</td>
+                <td style="border: 1px solid #000; padding: 3.5px 5px; text-align: center;">${totalNilaiAkhir}</td>
               </tr>
               <tr style="font-weight: bold; background-color: #f8fafc;">
-                <td colspan="2" style="border: 1px solid #000; padding: 4px 8px; text-align: right;">Rata-Rata Nilai</td>
-                <td style="border: 1px solid #000; padding: 4px 5px; text-align: center;">${rataAkhirTotal}</td>
+                <td colspan="2" style="border: 1px solid #000; padding: 3.5px 8px; text-align: right;">Rata-Rata Nilai</td>
+                <td style="border: 1px solid #000; padding: 3.5px 5px; text-align: center;">${rataAkhirTotal}</td>
               </tr>
             </tbody>
           </table>
 
-          <p style="font-size: 9.5pt; text-align: justify; line-height: 1.35; margin-top: 8px;">
+          <p style="font-size: 9.5pt; text-align: justify; line-height: 1.3; margin-top: 6px;">
             Surat Keterangan Lulus ini berlaku sementara sampai diterbitkannya Ijazah asli.
           </p>
         `;
@@ -1654,35 +1665,34 @@
       // 3. SURAT KETERANGAN REKAPITULASI NILAI RAPOR SEMESTER 1 - 5
       else if (jenis === 'rekap15') {
         html += `
-          <div style="text-align: center; margin-bottom: 12px;">
+          <div style="text-align: center; margin-bottom: 10px;">
             <div style="font-size: 11.5pt; font-weight: bold; text-decoration: underline;">SURAT KETERANGAN REKAPITULASI NILAI RAPOR</div>
             <div style="font-size: 10pt;">Nomor: ${p.nomor_rekap || '421.3 / ... / ...'}</div>
           </div>
 
-          <p style="font-size: 10pt; text-align: justify; line-height: 1.4; margin-bottom: 8px;">
-            Yang bertanda tangan di bawah ini Kepala ${p.sekolah || 'Sekolah'}, menerangkan bahwa:
-          </p>
+          ${blokPenandatangan}
 
-          <table style="width: 100%; font-size: 10pt; line-height: 1.35; margin-bottom: 10px; margin-left: 12px;">
+          <table style="width: 100%; font-size: 10pt; line-height: 1.35; margin-bottom: 8px; margin-left: 14px;">
             <tr><td style="width: 185px;">Nama Lengkap</td><td style="width: 12px;">:</td><td style="font-weight: bold;">${siswa.Nama_Lengkap}</td></tr>
             <tr><td>Tempat, Tanggal Lahir</td><td>:</td><td>${siswa.Tempat_Lahir}, ${siswa.Tanggal_Lahir}</td></tr>
-            <tr><td>NIS / NISN</td><td>:</td><td>${siswa.NIS} / ${siswa.NISN}</td></tr>
-            <tr><td>Asal Sekolah</td><td>:</td><td>${p.sekolah || '-'}</td></tr>
+            <tr><td>Nama Orang Tua / Wali</td><td>:</td><td>${siswa.Nama_Ortu}</td></tr>
+            <tr><td>Nomor Induk Siswa (NIS)</td><td>:</td><td>${siswa.NIS}</td></tr>
+            <tr><td>Nomor Induk Siswa Nasional</td><td>:</td><td>${siswa.NISN}</td></tr>
           </table>
 
-          <p style="font-size: 10pt; text-align: justify; line-height: 1.4; margin-bottom: 8px;">
+          <p style="font-size: 10pt; text-align: justify; line-height: 1.35; margin-bottom: 6px;">
             Memiliki capaian nilai rapor dari Kelas VII Semester 1 &amp; 2, Kelas VIII Semester 1 &amp; 2, sampai dengan Kelas IX Semester 1 (Semester 1 s.d. 5) sebagai berikut:
           </p>
 
           <table style="width: 100%; border-collapse: collapse; font-size: 9pt;">
             <thead>
               <tr style="background-color: #f1f5f9;">
-                <th rowspan="2" style="border: 1px solid #000; padding: 4px; width: 28px; text-align: center;">No</th>
-                <th rowspan="2" style="border: 1px solid #000; padding: 4px; text-align: left;">Mata Pelajaran</th>
-                <th colspan="2" style="border: 1px solid #000; padding: 3px; text-align: center;">Kelas VII</th>
-                <th colspan="2" style="border: 1px solid #000; padding: 3px; text-align: center;">Kelas VIII</th>
-                <th style="border: 1px solid #000; padding: 3px; text-align: center;">Kelas IX</th>
-                <th rowspan="2" style="border: 1px solid #000; padding: 3px; width: 65px; text-align: center;">Rata-Rata<br>Sem 1–5</th>
+                <th rowspan="2" style="border: 1px solid #000; padding: 3.5px; width: 28px; text-align: center;">No</th>
+                <th rowspan="2" style="border: 1px solid #000; padding: 3.5px; text-align: left;">Mata Pelajaran</th>
+                <th colspan="2" style="border: 1px solid #000; padding: 2.5px; text-align: center;">Kelas VII</th>
+                <th colspan="2" style="border: 1px solid #000; padding: 2.5px; text-align: center;">Kelas VIII</th>
+                <th style="border: 1px solid #000; padding: 2.5px; text-align: center;">Kelas IX</th>
+                <th rowspan="2" style="border: 1px solid #000; padding: 2.5px; width: 65px; text-align: center;">Rata-Rata<br>Sem 1–5</th>
               </tr>
               <tr style="background-color: #f1f5f9;">
                 <th style="border: 1px solid #000; padding: 2px; width: 45px; text-align: center;">Sem 1</th>
@@ -1695,29 +1705,29 @@
             <tbody>
               ${listNilai.map(m => `
                 <tr>
-                  <td style="border: 1px solid #000; padding: 3px; text-align: center;">${m.no}</td>
-                  <td style="border: 1px solid #000; padding: 3px 6px;">${m.nama}</td>
-                  <td style="border: 1px solid #000; padding: 3px; text-align: center;">${fmtNilai(m.s1)}</td>
-                  <td style="border: 1px solid #000; padding: 3px; text-align: center;">${fmtNilai(m.s2)}</td>
-                  <td style="border: 1px solid #000; padding: 3px; text-align: center;">${fmtNilai(m.s3)}</td>
-                  <td style="border: 1px solid #000; padding: 3px; text-align: center;">${fmtNilai(m.s4)}</td>
-                  <td style="border: 1px solid #000; padding: 3px; text-align: center;">${fmtNilai(m.s5)}</td>
-                  <td style="border: 1px solid #000; padding: 3px; text-align: center; font-weight: bold;">${fmtNilai(m.avg1to5)}</td>
+                  <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${m.no}</td>
+                  <td style="border: 1px solid #000; padding: 2.5px 6px;">${m.nama}</td>
+                  <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${fmtNilai(m.s1)}</td>
+                  <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${fmtNilai(m.s2)}</td>
+                  <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${fmtNilai(m.s3)}</td>
+                  <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${fmtNilai(m.s4)}</td>
+                  <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${fmtNilai(m.s5)}</td>
+                  <td style="border: 1px solid #000; padding: 2.5px; text-align: center; font-weight: bold;">${fmtNilai(m.avg1to5)}</td>
                 </tr>
               `).join('')}
               <tr style="font-weight: bold; background-color: #f8fafc;">
-                <td colspan="2" style="border: 1px solid #000; padding: 4px 6px; text-align: right;">Rata-Rata Keseluruhan</td>
-                <td style="border: 1px solid #000; padding: 3px; text-align: center;">${meanCol(listNilai.map(x => x.s1))}</td>
-                <td style="border: 1px solid #000; padding: 3px; text-align: center;">${meanCol(listNilai.map(x => x.s2))}</td>
-                <td style="border: 1px solid #000; padding: 3px; text-align: center;">${meanCol(listNilai.map(x => x.s3))}</td>
-                <td style="border: 1px solid #000; padding: 3px; text-align: center;">${meanCol(listNilai.map(x => x.s4))}</td>
-                <td style="border: 1px solid #000; padding: 3px; text-align: center;">${meanCol(listNilai.map(x => x.s5))}</td>
-                <td style="border: 1px solid #000; padding: 3px; text-align: center;">${meanCol(listNilai.map(x => x.avg1to5))}</td>
+                <td colspan="2" style="border: 1px solid #000; padding: 3.5px 6px; text-align: right;">Rata-Rata Keseluruhan</td>
+                <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${meanCol(listNilai.map(x => x.s1))}</td>
+                <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${meanCol(listNilai.map(x => x.s2))}</td>
+                <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${meanCol(listNilai.map(x => x.s3))}</td>
+                <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${meanCol(listNilai.map(x => x.s4))}</td>
+                <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${meanCol(listNilai.map(x => x.s5))}</td>
+                <td style="border: 1px solid #000; padding: 2.5px; text-align: center;">${meanCol(listNilai.map(x => x.avg1to5))}</td>
               </tr>
             </tbody>
           </table>
 
-          <p style="font-size: 9.5pt; text-align: justify; line-height: 1.35; margin-top: 8px;">
+          <p style="font-size: 9.5pt; text-align: justify; line-height: 1.3; margin-top: 6px;">
             Demikian surat keterangan ini dibuat dengan sebenarnya berdasarkan Buku Induk dan Rapor asli peserta didik untuk dapat dipergunakan sebagaimana mestinya.
           </p>
         `;
@@ -1727,7 +1737,6 @@
       wrapper.innerHTML = html;
       document.getElementById('print-area').innerHTML = `<div style="font-family: 'Times New Roman', Times, serif; color: #000;">${html}</div>`;
     }
-
     function cetakDokumenSekarang() {
       setPrintOrientation('portrait');
       const printArea = document.getElementById('print-area');
