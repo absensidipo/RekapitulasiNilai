@@ -1925,6 +1925,20 @@
       wrapper.innerHTML = html;
       document.getElementById('print-area').innerHTML = `<div style="font-family: 'Times New Roman', Times, serif; color: #000;">${html}</div>`;
     }
+    wrapper.innerHTML = html;
+      document.getElementById('print-area').innerHTML = `<div style="font-family: 'Times New Roman', Times, serif; color: #000;">${html}</div>`;
+    }
+
+    function cetakDokumenSekarang() {
+      setPrintOrientation('portrait');
+      const printArea = document.getElementById('print-area');
+      printArea.classList.remove('hidden');
+      window.print();
+      printArea.classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
   </script>
 </body>
 </html>
